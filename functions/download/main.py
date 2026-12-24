@@ -1,6 +1,5 @@
 import html
 import json
-import os
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -9,6 +8,8 @@ from datetime import UTC, datetime
 import functions_framework
 import requests
 from google.cloud import storage
+
+from fundmatch.config import settings
 
 API = "https://api.grants.gov/v1/api"
 WORKERS = 8  # parallel downloads: ~8x faster, keeps a full run under the 5-minute default timeout
@@ -39,7 +40,7 @@ def details(opp_id):
 
 def clean(text):
     """Strip HTML tags and entities such as &rsquo; so the embedding sees plain words."""
-    text = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", text or "", flags=re.S | re.I)
+    text = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", text or "", flags=re.DOTALL | re.IGNORECASE)
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text))).strip()
 
 
@@ -138,10 +139,10 @@ def build_eval(bucket):
 
 @functions_framework.http
 def download(request):
-    bucket = os.environ["BUCKET"]
+    bucket = settings.bucket
     if (request.get_json(silent=True) or {}).get("task") == "eval":
         return build_eval(bucket)
-    max_details = int(os.environ.get("MAX_DETAILS", "300"))
+    max_details = settings.max_details
     hits = search_nih()[:max_details]
     with ThreadPoolExecutor(WORKERS) as pool:
         calls = [c for c in pool.map(safe_fetch, hits) if c]

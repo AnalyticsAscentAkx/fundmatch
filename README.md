@@ -31,7 +31,8 @@ Design choices:
 - **RAG**: Gemini only judges calls the search actually found, so it cannot invent funding calls.
 - **Eligibility precomputed nightly**, not per search: consistent answers, ~2x faster searches, lower cost.
 - **Proof quotes are verified** by checking they appear verbatim in the call text.
-- **LLM gateway** (`make_llm` in extract): one switch between Gemini and Claude on Vertex.
+- **LLM gateway** (`make_llm` in `fundmatch/llm.py`, used by agent and extract): one switch between Gemini and Claude on Vertex.
+- **Swappable search** (`make_search` in `fundmatch/search.py`): the agent does not know it is talking to BigQuery.
 - **Incremental pipeline**: only new calls are read by the LLM and embedded each night.
 
 ## Evaluation
@@ -56,12 +57,24 @@ A few cents per search (Gemini on Vertex AI). The full build stayed under €10.
 - 66% of eligibility quotes verified; tighten the extraction prompt.
 - No automated tests or CI yet.
 
+## Shared package
+
+The functions share the `fundmatch/` package. Install it for local work with `pip install -e .`.
+
+Cloud Run only uploads the function's own folder, so copy the package in before deploying, or the function will not start:
+
+```
+rm -rf functions/agent/fundmatch && cp -r fundmatch functions/agent/   # same for extract and download
+```
+
 ## Configuration (environment variables)
+
+All of them are read in `fundmatch/config.py`.
 
 | Function | Variables |
 | --- | --- |
 | download | `BUCKET`, `MAX_DETAILS` |
 | extract | `BUCKET`, `PROJECT`, `GEMINI_MODEL`, `LLM_REGION`, `MAX_CALLS`, optional `LLM_BACKEND=claude` + `CLAUDE_MODEL` |
-| agent | `PROJECT`, `GEMINI_MODEL`, `LLM_REGION`, `DEMO_CODE`, `TOP_K` (15), `MIN_FIT` (0 = always show top 5) |
+| agent | `PROJECT`, `GEMINI_MODEL`, `LLM_REGION`, optional `LLM_BACKEND=claude` + `CLAUDE_MODEL`, `SEARCH` (`bigquery`), `DEMO_CODE`, `TOP_K` (15), `MIN_FIT` (0 = always show top 5) |
 
 Built with AI-assisted development (Claude).
