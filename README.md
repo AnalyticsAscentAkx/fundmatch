@@ -1,0 +1,67 @@
+# FundMatch
+
+A researcher describes their work. FundMatch returns the 5 best-fitting open NIH funding calls, each with a fit score (0–10), whether the researcher's organisation may apply, and a sentence from the call as proof.
+
+Live demo: https://fundmatch-agent-484132802693.europe-west4.run.app (access code on request)
+
+## Architecture
+
+```
+                 NIGHTLY (Cloud Scheduler)                                  PER SEARCH
+02:00  functions/download   Grants.gov API -> all open NIH calls (~620) -> Cloud Storage
+03:00  functions/extract    Gemini reads each NEW call -> eligibility rules + verified quote -> Cloud Storage
+04:00  sql/nightly_refresh  load calls + rules into BigQuery, embed new calls (gemini-embedding-001)
+
+       functions/agent      demo page + POST /match  (LangGraph agent)
+                            profile -> retrieve -> check x15 (parallel) -> rank -> top 5
+```
+
+All on Google Cloud: Cloud Run functions, Cloud Scheduler, Cloud Storage, BigQuery, Vertex AI (Gemini).
+
+## How the agent works (functions/agent)
+
+| Node | What it does | Tech |
+| --- | --- | --- |
+| profile | Turns the researcher's free text into a clean research summary | LangChain `ChatVertexAI`, structured output (Pydantic) |
+| retrieve | Hybrid search: vector similarity (`VECTOR_SEARCH`, cosine) + keyword boost, top 15 | BigQuery ML embeddings — the RAG retrieval step |
+| check (x15, in parallel) | Gemini scores scientific fit only; eligibility is a lookup in the precomputed `rules` table | LangGraph `Send` fan-out |
+| rank | Drops ineligible calls, sorts by fit, returns top 5 | Plain Python |
+
+Design choices:
+- **RAG**: Gemini only judges calls the search actually found, so it cannot invent funding calls.
+- **Eligibility precomputed nightly**, not per search: consistent answers, ~2x faster searches, lower cost.
+- **Proof quotes are verified** by checking they appear verbatim in the call text.
+- **LLM gateway** (`make_llm` in extract): one switch between Gemini and Claude on Vertex.
+- **Incremental pipeline**: only new calls are read by the LLM and embedded each night.
+
+## Evaluation
+
+Ground truth: 398 real NIH-funded projects (NIH RePORTER) linked to 157 of the open calls. For each project, its abstract is the query; a hit means the call that actually funded it is retrieved.
+
+| Retrieval | Hit@10, topic-specific calls | Hit@10, generic calls | Overall |
+| --- | --- | --- | --- |
+| text-embedding-005 | 65.8% | 31.6% | 55.8% |
+| gemini-embedding-001 (live) | **74.4%** | 38.5% | 63.8% |
+
+Random baseline: 1.6%. Generic calls (e.g. parent R01/R03 announcements) have no specific topic and are the known weak spot.
+
+## Cost
+
+A few cents per search (Gemini on Vertex AI). The full build stayed under €10.
+
+## Known limits / next steps
+
+- NIH only; add EU (Horizon Europe, ERC) calls.
+- Generic calls: enrich with descriptions of past funded projects.
+- 66% of eligibility quotes verified; tighten the extraction prompt.
+- No automated tests or CI yet.
+
+## Configuration (environment variables)
+
+| Function | Variables |
+| --- | --- |
+| download | `BUCKET`, `MAX_DETAILS` |
+| extract | `BUCKET`, `PROJECT`, `GEMINI_MODEL`, `LLM_REGION`, `MAX_CALLS`, optional `LLM_BACKEND=claude` + `CLAUDE_MODEL` |
+| agent | `PROJECT`, `GEMINI_MODEL`, `LLM_REGION`, `DEMO_CODE`, `TOP_K` (15), `MIN_FIT` (0 = always show top 5) |
+
+Built with AI-assisted development (Claude).
