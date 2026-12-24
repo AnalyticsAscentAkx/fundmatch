@@ -1,10 +1,12 @@
 import json
-import os
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 
 import functions_framework
 from google.cloud import storage
+
+from fundmatch.config import settings
+from fundmatch.llm import AskJson, make_llm
 
 PROMPT = """You read one US NIH funding call and extract who is eligible to apply.
 Return JSON only, no other text:
@@ -33,33 +35,7 @@ def parse(text):
     return json.loads(text[text.find("{"): text.rfind("}") + 1])
 
 
-def make_llm():
-    """Tiny LLM gateway: one function, swappable provider. LLM_BACKEND = gemini (default) or claude."""
-    project, region = os.environ["PROJECT"], os.environ.get("LLM_REGION", "global")
-    if os.environ.get("LLM_BACKEND", "gemini") == "claude":
-        from anthropic import AnthropicVertex
-        client, model = AnthropicVertex(project_id=project, region=region), os.environ["CLAUDE_MODEL"]
-
-        def ask(prompt):
-            m = client.messages.create(model=model, max_tokens=800, temperature=0,
-                                       messages=[{"role": "user", "content": prompt}])
-            return m.content[0].text, m.usage.input_tokens, m.usage.output_tokens
-        return ask
-
-    from google import genai
-    from google.genai import types
-    client, model = genai.Client(vertexai=True, project=project, location=region), os.environ["GEMINI_MODEL"]
-    config = types.GenerateContentConfig(temperature=0, max_output_tokens=2048,
-                                         response_mime_type="application/json")
-
-    def ask(prompt):
-        r = client.models.generate_content(model=model, contents=prompt, config=config)
-        u = r.usage_metadata
-        return r.text or "", u.prompt_token_count or 0, u.candidates_token_count or 0
-    return ask
-
-
-def read_rules(call, ask):
+def read_rules(call: dict, ask: AskJson) -> dict | None:
     """Ask the model for one call's eligibility rules and return one flat row (None if it failed)."""
     text = call_text(call)
     try:
@@ -84,9 +60,9 @@ def read_rules(call, ask):
 @functions_framework.http
 def extract(request):
     """Nightly: read eligibility rules for NEW calls only; keep yesterday's rules for calls already read."""
-    bucket = storage.Client().bucket(os.environ["BUCKET"])
-    max_calls = int(os.environ.get("MAX_CALLS", "700"))
-    ask = make_llm()
+    bucket = storage.Client().bucket(settings.bucket)
+    max_calls = settings.max_calls
+    ask = make_llm().json_asker()
 
     latest = max(b.name for b in bucket.list_blobs(prefix="raw/") if b.name.endswith("nih_calls.json"))
     calls = json.loads(bucket.blob(latest).download_as_text())

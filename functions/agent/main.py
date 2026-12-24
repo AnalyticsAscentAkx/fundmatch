@@ -1,29 +1,25 @@
 """FundMatch agent: researcher description -> top 5 NIH calls with fit and eligibility proof.
 
 LangGraph flow:  profile -> retrieve -> (check x N, in parallel) -> rank
-LangChain parts: ChatVertexAI (Gemini) with structured output, BigQuery hybrid search as the retriever.
+The model comes from fundmatch.llm.make_llm, the search from fundmatch.search.make_search.
 """
 import json
 import operator
-import os
 import re
 from typing import Annotated, TypedDict
 
 import functions_framework
-from google.cloud import bigquery
-from langchain_google_vertexai import ChatVertexAI
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 from pydantic import BaseModel, Field
 
-PROJECT = os.environ["PROJECT"]
-DATASET = f"{PROJECT}.fundmatch"
-TOP_K = int(os.environ.get("TOP_K", "15"))
+from fundmatch.config import settings
+from fundmatch.llm import make_llm
+from fundmatch.models import FundingCall
+from fundmatch.search import make_search
 
-
-def llm():
-    return ChatVertexAI(model=os.environ["GEMINI_MODEL"], project=PROJECT,
-                        location=os.environ.get("LLM_REGION", "global"), temperature=0)
+TOP_K = settings.top_k
+SEARCH = make_search()
 
 
 # ---------- structured outputs (the forms Gemini must fill in) ----------
@@ -42,47 +38,22 @@ class State(TypedDict, total=False):
     researcher: str          # free-text description or abstract(s)
     organisation: str        # e.g. "Charite Berlin, Germany"
     profile: dict
-    candidates: list[dict]
+    candidates: list[FundingCall]
     checks: Annotated[list[dict], operator.add]   # filled in parallel, merged by adding lists
     top: list[dict]
 
 
 # ---------- nodes ----------
 def profile(state: State) -> dict:
-    p = llm().with_structured_output(Profile).invoke(
-        "Summarise this researcher's scientific focus for matching to funding calls.\n\n" + state["researcher"])
+    p = make_llm().fill_form(
+        Profile, "Summarise this researcher's scientific focus for matching to funding calls.\n\n" + state["researcher"])
     return {"profile": p.model_dump()}
-
-
-SEARCH_SQL = f"""
-WITH vec AS (
-  SELECT base.id, distance
-  FROM VECTOR_SEARCH(
-    (SELECT * FROM `{DATASET}.call_vectors2` WHERE status = ''), 'embedding',
-    (SELECT ml_generate_embedding_result AS embedding
-     FROM ML.GENERATE_EMBEDDING(MODEL `{DATASET}.embedder2`, (SELECT @query AS content),
-          STRUCT(TRUE AS flatten_json_output, 'RETRIEVAL_QUERY' AS task_type))),
-    top_k => 50, distance_type => 'COSINE'))
-SELECT c.id, c.number, c.title, c.close_date, c.synopsis, c.eligibility, c.applicant_types,
-       r.foreign_orgs_allowed, r.quote, r.quotes_verified,
-       ROUND(v.distance, 3) AS distance,
-       REGEXP_CONTAINS(LOWER(CONCAT(c.title, ' ', IFNULL(c.synopsis, ''))), @keywords) AS keyword_hit
-FROM vec v JOIN `{DATASET}.calls` c USING (id)
-LEFT JOIN `{DATASET}.rules` r ON CAST(r.id AS STRING) = CAST(c.id AS STRING)
-ORDER BY keyword_hit DESC, distance
-LIMIT @top_k
-"""
 
 
 def retrieve(state: State) -> dict:
     """Hybrid search: meaning (embeddings) + exact keywords, then keep the TOP_K best."""
     p = state["profile"]
-    keywords = "|".join(re.escape(k.lower()) for k in p["keywords"]) or "a^"
-    job = bigquery.Client(project=PROJECT).query(SEARCH_SQL, job_config=bigquery.QueryJobConfig(query_parameters=[
-        bigquery.ScalarQueryParameter("query", "STRING", p["summary"]),
-        bigquery.ScalarQueryParameter("keywords", "STRING", keywords),
-        bigquery.ScalarQueryParameter("top_k", "INT64", TOP_K)]))
-    return {"candidates": [dict(r) for r in job.result()]}
+    return {"candidates": SEARCH.search(p["summary"], TOP_K, p["keywords"])}
 
 
 def fan_out(state: State):
@@ -96,30 +67,27 @@ def is_us(organisation: str) -> bool:
     return "non-us" not in o and bool(re.search(r"\b(usa|u\.s\.|united states)\b", o))
 
 
-def eligibility(c: dict, organisation: str) -> str:
+def eligibility(call: FundingCall, organisation: str) -> str:
     """Eligibility from the nightly pre-computed rules (step 6), no model call needed."""
-    if is_us(organisation):
-        return "yes"
-    allowed = c.get("foreign_orgs_allowed")
-    return "unclear" if allowed is None else ("yes" if allowed else "no")
+    return {True: "yes", False: "no", None: "unclear"}[call.is_eligible(is_us(organisation))]
 
 
 def check(task: dict) -> dict:
     """Gemini judges scientific fit only; eligibility and its proof quote come from the rules table."""
     c, p = task["call"], task["profile"]
-    r = llm().with_structured_output(Check).invoke(
-        f"Researcher: {p['summary']}\n\nFunding call:\nTitle: {c['title']}\nSynopsis: {c['synopsis']}\n\n"
+    r = make_llm().fill_form(
+        Check, f"Researcher: {p['summary']}\n\nFunding call:\nTitle: {c.title}\nSynopsis: {c.synopsis}\n\n"
         "Judge how well the call's science fits this researcher.")
-    out = r.model_dump() | {k: c[k] for k in ("id", "number", "title", "distance")}
-    out["close_date"] = str(c["close_date"] or "")
+    out = r.model_dump() | {"id": c.id, "number": c.number, "title": c.title, "distance": c.distance}
+    out["close_date"] = str(c.close_date or "")
     out["eligible"] = eligibility(c, task["organisation"])
-    out["eligibility_quote"] = c.get("quote") or ""
-    out["quote_verified"] = bool(c.get("quotes_verified"))
+    out["eligibility_quote"] = c.quote
+    out["quote_verified"] = c.quote_verified
     return {"checks": [out]}
 
 
 def rank(state: State) -> dict:
-    min_fit = int(os.environ.get("MIN_FIT", "5"))  # hide weak matches instead of padding the top 5
+    min_fit = settings.min_fit  # hide weak matches instead of padding the top 5
     ok = [c for c in state["checks"] if c["eligible"] != "no"]
     ok.sort(key=lambda c: (c["fit_score"], c["eligible"] == "yes", -c["distance"]), reverse=True)
     keep = [c for c in ok if c["fit_score"] >= min_fit]
@@ -207,7 +175,7 @@ def match(request):
     if request.method == "GET":
         return PAGE, 200, {"Content-Type": "text/html; charset=utf-8"}
     body = request.get_json(silent=True) or {}
-    code = os.environ.get("DEMO_CODE")
+    code = settings.demo_code
     if code and body.get("code") != code:
         return {"error": "wrong demo code"}, 403
     if not body.get("researcher"):

@@ -2,3 +2,4 @@ functions-framework==3.*
 google-genai
 anthropic[vertex]
 google-cloud-storage
+pydantic
