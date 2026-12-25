@@ -55,7 +55,7 @@ A few cents per search (Gemini on Vertex AI). The full build stayed under €10.
 - NIH only; add EU (Horizon Europe, ERC) calls.
 - Generic calls: enrich with descriptions of past funded projects.
 - 66% of eligibility quotes verified; tighten the extraction prompt.
-- No automated tests or CI yet.
+- No CI yet: tests run only on a developer's machine.
 
 ## Shared package
 
@@ -66,6 +66,15 @@ Cloud Run only uploads the function's own folder, so copy the package in before 
 ```
 rm -rf functions/agent/fundmatch && cp -r fundmatch functions/agent/   # same for extract and download
 ```
+
+## Tests
+
+```
+pip install -r requirements-dev.txt
+pytest
+```
+
+The tests use a fake search and a fake model, so they need no Google Cloud account and cost nothing.
 
 ## Configuration (environment variables)
 

@@ -1,0 +1,4 @@
+# For local work and tests only; the deployed functions do not need these.
+-r functions/agent/requirements.txt
+pytest
+ruff
