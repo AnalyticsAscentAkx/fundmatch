@@ -55,7 +55,6 @@ A few cents per search (Gemini on Vertex AI). The full build stayed under €10.
 - NIH only; add EU (Horizon Europe, ERC) calls.
 - Generic calls: enrich with descriptions of past funded projects.
 - 66% of eligibility quotes verified; tighten the extraction prompt.
-- No CI yet: tests run only on a developer's machine.
 
 ## Shared package
 
@@ -75,6 +74,8 @@ pytest
 ```
 
 The tests use a fake search and a fake model, so they need no Google Cloud account and cost nothing.
+
+GitHub runs ruff and the tests on every pull request (`.github/workflows/tests.yml`).
 
 ## Configuration (environment variables)
 
