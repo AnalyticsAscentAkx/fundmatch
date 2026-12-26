@@ -101,6 +101,15 @@ The tests use a fake search and a fake model, so they need no Google Cloud accou
 
 GitHub runs ruff and the tests on every pull request (`.github/workflows/tests.yml`).
 
+## Nightly SQL
+
+`sql/nightly_refresh.sql` is a template. This prints it with your own project and bucket filled in, ready to paste into the BigQuery scheduled query:
+
+```
+PROJECT=your-project BUCKET=your-bucket
+sed -e "s/\${PROJECT}/$PROJECT/g" -e "s/\${BUCKET}/$BUCKET/g" sql/nightly_refresh.sql
+```
+
 ## Configuration (environment variables)
 
 All of them are read in `fundmatch/config.py`.
