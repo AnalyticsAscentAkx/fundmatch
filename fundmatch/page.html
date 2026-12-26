@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FundMatch live</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:1000px;margin:32px auto;padding:0 16px;color:#1f2328;line-height:1.45}
+h1{font-size:26px;margin:0}h2{font-size:17px;margin:0 0 8px}.muted{color:#59636e;font-size:14px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+textarea,input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #8c959f;border-radius:6px;font:inherit}
+button{margin-top:14px;padding:10px 20px;border:0;border-radius:6px;background:#0b5cad;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+button:disabled{background:#6e7781;cursor:default}
+progress{width:100%;height:14px;margin:18px 0 4px}
+#results{display:grid;grid-template-columns:3fr 2fr;gap:28px;margin-top:20px}
+@media(max-width:720px){#results{grid-template-columns:1fr}}
+ol{padding-left:22px;margin:0}#top li{margin-bottom:14px}
+#log{list-style:none;padding:0;font:13px/1.5 ui-monospace,monospace;max-height:460px;overflow:auto}
+#log li{border-bottom:1px solid #d8dee4;padding:3px 0;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<h1>FundMatch</h1>
+<p class="muted">Describe your research and watch the funding calls being scored.</p>
+<form id="form">
+  <label for="researcher">Your research</label>
+  <textarea id="researcher" rows="4" required>Our lab studies how tumour metastasis responds to immunotherapy, using imaging of the tumour microenvironment.</textarea>
+  <label for="organisation">Organisation and country</label>
+  <input id="organisation" value="Charite Berlin, Germany (non-US)">
+  <label for="code">Demo code (only if you were given one)</label>
+  <input id="code" type="password" autocomplete="off">
+  <button id="go">Find matching calls</button>
+</form>
+<progress id="bar" value="0" max="1" aria-label="Calls scored"></progress>
+<div id="status" class="muted" role="status">Ready.</div>
+<div id="results">
+  <section><h2>Top 5 so far</h2><ol id="top"></ol></section>
+  <section><h2>Events as they arrive</h2><ul id="log"></ul></section>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let started = 0;
+
+function add(parent, tag, text, className) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  if (className) e.className = className;
+  parent.append(e);
+  return e;
+}
+
+function log(text) {
+  add($("log"), "li", `${((Date.now() - started) / 1000).toFixed(1)}s  ${text}`);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+function showTop(calls) {
+  $("top").replaceChildren();
+  for (const c of calls) {
+    const li = add($("top"), "li", "");
+    const title = add(li, c.id ? "a" : "strong", c.title);
+    if (c.id) title.href = "https://www.grants.gov/search-results-detail/" + encodeURIComponent(c.id);
+    add(li, "div", `Fit ${c.fit_score}/10${c.weak ? " (weak match)" : ""} · ${c.number} · eligible: ${c.eligible}` +
+      (c.close_date ? ` · deadline ${c.close_date}` : ""), "muted");
+    add(li, "div", c.fit_reason);
+    if (c.eligibility_quote) add(li, "div", `“${c.eligibility_quote}”` +
+      (c.quote_verified ? "" : " (quote not verified)"), "muted");
+  }
+}
+
+const show = {
+  profile(d) { log("profile: " + d.keywords.join(", ")); $("status").textContent = "Searching for calls..."; },
+  found(d) { log(`found: ${d.count} calls`); $("bar").max = d.count || 1; $("status").textContent = `Scoring ${d.count} calls...`; },
+  progress(d) {
+    log(`progress: ${d.scored} of ${d.total}, ${d.call.number} scored ${d.call.fit_score}/10`);
+    $("bar").value = d.scored;
+    $("status").textContent = `Scored ${d.scored} of ${d.total}`;
+  },
+  top5(d) { log("top5: " + (d.calls.map(c => c.number).join(", ") || "none yet")); showTop(d.calls); },
+  done(d) {
+    log("done");
+    $("status").textContent = `Done: ${d.checked} calls checked, ${d.dropped_not_eligible.length} dropped as not eligible.`;
+  },
+  error(d) { log("error"); $("status").textContent = d.message; },
+};
+
+function handle(block) {
+  if (block.startsWith(":")) { log("heartbeat"); return ""; }
+  const name = block.match(/^event: (.*)$/m)?.[1], data = block.match(/^data: (.*)$/m)?.[1];
+  if (show[name]) show[name](JSON.parse(data));
+  return name;
+}
+
+async function readEvents(response) {
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "", last = "";
+  while (true) {
+    const {done, value} = await reader.read();
+    if (done) break;
+    buffer += value;
+    const blocks = buffer.split("\n\n");  // an empty line ends each event
+    buffer = blocks.pop();
+    for (const block of blocks) last = handle(block) || last;
+  }
+  if (last !== "done" && last !== "error") throw new Error("the connection closed early");
+}
+
+$("form").onsubmit = async event => {
+  event.preventDefault();
+  started = Date.now();
+  $("go").disabled = true;
+  $("log").replaceChildren(); $("top").replaceChildren(); $("bar").value = 0;
+  $("status").textContent = "Reading your research...";
+  try {
+    const response = await fetch("v1/match", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({researcher: $("researcher").value, organisation: $("organisation").value, code: $("code").value})});
+    if (!response.ok) throw new Error(response.status === 403 ? "wrong demo code" : `the server answered ${response.status}`);
+    await readEvents(response);
+  } catch (e) { $("status").textContent = "Something went wrong: " + e.message; }
+  $("go").disabled = false;
+};
+</script>
+</body>
+</html>

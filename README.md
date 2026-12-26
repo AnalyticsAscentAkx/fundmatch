@@ -18,7 +18,7 @@ Live demo: https://fundmatch-agent-484132802693.europe-west4.run.app (access cod
 
 All on Google Cloud: Cloud Run functions, Cloud Scheduler, Cloud Storage, BigQuery, Vertex AI (Gemini).
 
-## How the agent works (functions/agent)
+## How the agent works (fundmatch/agent.py)
 
 | Node | What it does | Tech |
 | --- | --- | --- |
@@ -56,6 +56,30 @@ A few cents per search (Gemini on Vertex AI). The full build stayed under €10.
 - Generic calls: enrich with descriptions of past funded projects.
 - 66% of eligibility quotes verified; tighten the extraction prompt.
 
+## Live progress (streaming API)
+
+`fundmatch/api.py` runs the same agent but shows each step as it happens. It is not deployed; the live demo still uses `functions/agent`.
+
+Try it on your own machine, with invented calls and no Google Cloud:
+
+```
+pip install -r requirements-api.txt
+SEARCH=fake LLM_BACKEND=fake uvicorn fundmatch.api:api --port 8000
+```
+
+Then open http://localhost:8000. `POST /v1/match` takes `researcher`, optional `organisation` and `code`, and streams server-sent events:
+
+| Event | Data |
+| --- | --- |
+| `profile` | `summary`, `keywords` |
+| `found` | `count` |
+| `progress` (once per call) | `scored`, `total`, `call` (with its fit score) |
+| `top5` (after each score, and once at the end) | `calls`, `final` |
+| `done` | `checked`, `dropped_not_eligible` |
+| `error` (instead of the rest) | `message` |
+
+A `: heartbeat` comment every 3 seconds keeps the connection open. Each step writes one JSON log line with `request_id`, `step`, `status` and `duration_ms`.
+
 ## Shared package
 
 The functions share the `fundmatch/` package. Install it for local work with `pip install -e .`.
@@ -85,6 +109,6 @@ All of them are read in `fundmatch/config.py`.
 | --- | --- |
 | download | `BUCKET`, `MAX_DETAILS` |
 | extract | `BUCKET`, `PROJECT`, `GEMINI_MODEL`, `LLM_REGION`, `MAX_CALLS`, optional `LLM_BACKEND=claude` + `CLAUDE_MODEL` |
-| agent | `PROJECT`, `GEMINI_MODEL`, `LLM_REGION`, optional `LLM_BACKEND=claude` + `CLAUDE_MODEL`, `SEARCH` (`bigquery`), `DEMO_CODE`, `TOP_K` (15), `MIN_FIT` (0 = always show top 5) |
+| agent | `PROJECT`, `GEMINI_MODEL`, `LLM_REGION`, optional `LLM_BACKEND` (`gemini`, `claude` + `CLAUDE_MODEL`, or `fake`), `SEARCH` (`bigquery` or `fake`), `DEMO_CODE`, `TOP_K` (15), `MIN_FIT` (0 = always show top 5) |
 
 Built with AI-assisted development (Claude).

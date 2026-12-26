@@ -1,0 +1,4 @@
+# For the streaming API (fundmatch/api.py).
+-r functions/agent/requirements.txt
+fastapi
+uvicorn

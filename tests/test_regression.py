@@ -2,12 +2,13 @@
 
 This checks our own steps (search -> check -> rank), not the quality of Gemini or BigQuery.
 """
+import asyncio
 from collections.abc import Sequence
-from types import ModuleType
 
 import pytest
 from pydantic import BaseModel
 
+from fundmatch import agent
 from fundmatch.models import FundingCall
 
 BERLIN = "Charite Berlin, Germany (non-US)"
@@ -48,7 +49,7 @@ class FakeSearch:
 class FakeLLM:
     """Fills in the agent's two forms with simple word counting: 4 points per shared topic, at most 10."""
 
-    def fill_form(self, form: type[BaseModel], prompt: str) -> BaseModel:
+    async def fill_form(self, form: type[BaseModel], prompt: str) -> BaseModel:
         if form.__name__ == "Profile":
             text = prompt.split("\n\n", 1)[1]
             return form(summary=text, keywords=sorted(topics_in(text)))
@@ -69,9 +70,9 @@ class FakeLLM:
     pytest.param("We build insulin pumps for teenagers", BERLIN,
                  ["DIABETES-OPEN"], id="diabetes-weak-match-still-shown"),
 ])
-def test_agent_returns_the_expected_top_calls(agent: ModuleType, monkeypatch: pytest.MonkeyPatch,
-                                              research: str, organisation: str, expected: list[str]):
-    monkeypatch.setattr(agent, "SEARCH", FakeSearch())
+def test_agent_returns_the_expected_top_calls(monkeypatch: pytest.MonkeyPatch, research: str,
+                                              organisation: str, expected: list[str]):
+    monkeypatch.setattr(agent, "make_search", FakeSearch)
     monkeypatch.setattr(agent, "make_llm", FakeLLM)
-    result = agent.app.invoke({"researcher": research, "organisation": organisation})
-    assert [c["number"] for c in result["top"]] == expected
+    result = asyncio.run(agent.find_matches(research, organisation))
+    assert [c["number"] for c in result["top5"]] == expected
