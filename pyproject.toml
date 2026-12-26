@@ -12,6 +12,9 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools]
 packages = ["fundmatch"]
 
+[tool.setuptools.package-data]
+fundmatch = ["*.html"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

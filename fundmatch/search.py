@@ -6,6 +6,7 @@ from typing import Any, Protocol
 from google.cloud import bigquery
 
 from fundmatch.config import settings
+from fundmatch.fakes import FakeSearch
 from fundmatch.models import FundingCall
 
 
@@ -69,7 +70,7 @@ def _bigquery() -> CallSearch:
     return BigQuerySearch(settings.project, settings.dataset)
 
 
-SEARCHES = {"bigquery": _bigquery}
+SEARCHES = {"bigquery": _bigquery, "fake": FakeSearch}
 
 
 def make_search() -> CallSearch:

@@ -1,4 +1,4 @@
-"""Shared test setup: safe settings, no network, and a way to load the agent."""
+"""Shared test setup: safe settings, no network, fake mode, and a way to load the cloud function."""
 import importlib.util
 import socket
 from pathlib import Path
@@ -6,8 +6,11 @@ from types import ModuleType
 
 import pytest
 
-AGENT = Path(__file__).parent.parent / "functions" / "agent" / "main.py"
-OPTIONAL_SETTINGS = ("SEARCH", "LLM_BACKEND", "TOP_K", "MIN_FIT", "LANGSMITH_TRACING", "LANGCHAIN_TRACING_V2")
+from fundmatch import fakes
+
+FUNCTION = Path(__file__).parent.parent / "functions" / "agent" / "main.py"
+OPTIONAL_SETTINGS = ("SEARCH", "LLM_BACKEND", "TOP_K", "MIN_FIT", "LANGSMITH_TRACING", "LANGCHAIN_TRACING_V2",
+                     "DEMO_CODE")
 
 
 def _refuse(*args: object) -> None:
@@ -25,9 +28,17 @@ def safe_environment(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture
-def agent(safe_environment: None) -> ModuleType:
+def fake_mode(monkeypatch: pytest.MonkeyPatch, safe_environment: None) -> None:
+    """Use the fake search and the fake model, almost without waiting."""
+    monkeypatch.setenv("SEARCH", "fake")
+    monkeypatch.setenv("LLM_BACKEND", "fake")
+    monkeypatch.setattr(fakes, "DELAY_SECONDS", (0.0, 0.02))
+
+
+@pytest.fixture
+def agent_function(safe_environment: None) -> ModuleType:
     """A fresh copy of functions/agent/main.py."""
-    spec = importlib.util.spec_from_file_location("agent_main", AGENT)
+    spec = importlib.util.spec_from_file_location("agent_function", FUNCTION)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

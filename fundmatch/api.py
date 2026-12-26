@@ -1,0 +1,86 @@
+"""Web API that shows the agent's progress live.
+
+POST /v1/match streams server-sent events: profile, found, progress and top5 (once per scored call), done.
+If something breaks midway, the last event is "error".
+Try it without Google Cloud: SEARCH=fake LLM_BACKEND=fake uvicorn fundmatch.api:api --port 8000
+"""
+import asyncio
+import json
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse, StreamingResponse
+from pydantic import BaseModel, Field
+
+from fundmatch.agent import DEFAULT_ORGANISATION, stream_matches
+from fundmatch.config import settings
+from fundmatch.logs import log_failure, new_request_id, setup_logging
+from fundmatch.search import make_search
+
+HEARTBEAT_SECONDS = 3.0
+HEARTBEAT = ": heartbeat\n\n"  # a line starting with ":" is a comment; browsers ignore it
+PAGE = (Path(__file__).parent / "page.html").read_text(encoding="utf-8")
+
+
+class MatchRequest(BaseModel):
+    researcher: str = Field(min_length=1, description="What the researcher works on")
+    organisation: str = DEFAULT_ORGANISATION
+    code: str = Field(default="", description="Demo code, only needed when DEMO_CODE is set")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    setup_logging()
+    make_search()  # a wrong or missing setting should stop the start-up, not the first search
+    yield
+
+
+api = FastAPI(title="FundMatch", lifespan=lifespan)
+
+
+def _sse(event: str, data: dict) -> str:
+    return f"event: {event}\ndata: {json.dumps(data, default=str)}\n\n"
+
+
+async def _send_matches(queue: asyncio.Queue[str | None], body: MatchRequest) -> None:
+    """Put every agent event in the queue, then None to say it is finished."""
+    try:
+        async for event, data in stream_matches(body.researcher, body.organisation):
+            await queue.put(_sse(event, data))
+    except Exception:  # noqa: BLE001 - the response has started, so the only way to report it is an event
+        log_failure()
+        await queue.put(_sse("error", {"message": "Something went wrong. Please try again."}))
+    await queue.put(None)
+
+
+async def _send_heartbeats(queue: asyncio.Queue[str | None]) -> None:
+    while True:
+        await asyncio.sleep(HEARTBEAT_SECONDS)
+        await queue.put(HEARTBEAT)
+
+
+async def _event_stream(body: MatchRequest) -> AsyncIterator[str]:
+    """Pass on whatever arrives first: an agent event or a heartbeat. Stops all work if the reader leaves."""
+    queue: asyncio.Queue[str | None] = asyncio.Queue()
+    tasks = [asyncio.create_task(_send_matches(queue, body)), asyncio.create_task(_send_heartbeats(queue))]
+    try:
+        while (message := await queue.get()) is not None:
+            yield message
+    finally:
+        for task in tasks:
+            task.cancel()
+
+
+@api.get("/", response_class=HTMLResponse)
+async def page() -> str:
+    return PAGE
+
+
+@api.post("/v1/match")
+async def match(body: MatchRequest) -> StreamingResponse:
+    if settings.demo_code and body.code != settings.demo_code:
+        raise HTTPException(403, "wrong demo code")
+    headers = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no", "X-Request-ID": new_request_id()}
+    return StreamingResponse(_event_stream(body), media_type="text/event-stream", headers=headers)

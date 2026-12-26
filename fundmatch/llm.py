@@ -8,6 +8,7 @@ from typing import Protocol, TypeVar
 from pydantic import BaseModel
 
 from fundmatch.config import settings
+from fundmatch.fakes import FakeLLM
 
 Form = TypeVar("Form", bound=BaseModel)
 AskJson = Callable[[str], tuple[str, int, int]]  # prompt -> (answer, input tokens, output tokens)
@@ -16,7 +17,7 @@ AskJson = Callable[[str], tuple[str, int, int]]  # prompt -> (answer, input toke
 class LLM(Protocol):
     """The interface every model provider must offer."""
 
-    def fill_form(self, form: type[Form], prompt: str) -> Form:
+    async def fill_form(self, form: type[Form], prompt: str) -> Form:
         """Answer the prompt by filling in a Pydantic form."""
         ...
 
@@ -29,10 +30,10 @@ class GeminiLLM:
     def __init__(self, project: str, region: str, model: str) -> None:
         self._project, self._region, self._model = project, region, model
 
-    def fill_form(self, form: type[Form], prompt: str) -> Form:
+    async def fill_form(self, form: type[Form], prompt: str) -> Form:
         from langchain_google_vertexai import ChatVertexAI
         chat = ChatVertexAI(model=self._model, project=self._project, location=self._region, temperature=0)
-        return chat.with_structured_output(form).invoke(prompt)
+        return await chat.with_structured_output(form).ainvoke(prompt)
 
     def json_asker(self) -> AskJson:
         from google import genai
@@ -52,10 +53,10 @@ class ClaudeLLM:
     def __init__(self, project: str, region: str, model: str) -> None:
         self._project, self._region, self._model = project, region, model
 
-    def fill_form(self, form: type[Form], prompt: str) -> Form:
+    async def fill_form(self, form: type[Form], prompt: str) -> Form:
         from langchain_google_vertexai.model_garden import ChatAnthropicVertex
         chat = ChatAnthropicVertex(model=self._model, project=self._project, location=self._region, temperature=0)
-        return chat.with_structured_output(form).invoke(prompt)
+        return await chat.with_structured_output(form).ainvoke(prompt)
 
     def json_asker(self) -> AskJson:
         from anthropic import AnthropicVertex
@@ -69,7 +70,9 @@ class ClaudeLLM:
 
 
 def make_llm() -> LLM:
-    """Factory: LLM_BACKEND picks the provider, claude or gemini (default)."""
+    """Factory: LLM_BACKEND picks the provider: claude, fake (no real model) or gemini (default)."""
+    if settings.llm_backend == "fake":
+        return FakeLLM()
     if settings.llm_backend == "claude":
         return ClaudeLLM(settings.project, settings.llm_region, settings.claude_model)
     return GeminiLLM(settings.project, settings.llm_region, settings.gemini_model)

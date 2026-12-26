@@ -9,11 +9,15 @@ Nightly jobs download calls and extract eligibility rules; the agent searches an
 - `fundmatch/` - shared package
   - `config.py` - all settings (environment variables)
   - `models.py` - `FundingCall` and the eligibility rule
+  - `agent.py` - the LangGraph agent (async): `find_matches()`, `stream_matches()`
+  - `api.py`, `page.html` - FastAPI app that streams progress, and its page
   - `search.py` - `CallSearch` interface, `BigQuerySearch`, `make_search()`
   - `llm.py` - `LLM` interface, Gemini and Claude, `make_llm()`
+  - `fakes.py` - fake search and model (`SEARCH=fake`, `LLM_BACKEND=fake`)
+  - `logs.py` - one JSON log line per step
 - `functions/download/` - nightly: Grants.gov to Cloud Storage
 - `functions/extract/` - nightly: a model reads the eligibility rules of new calls
-- `functions/agent/` - demo page and `POST /match` (LangGraph)
+- `functions/agent/` - the live demo: page and `POST /match`, answers in one go
 - `tests/` - pytest tests, no network
 - `sql/nightly_refresh.sql` - nightly: load into BigQuery and embed new calls
 
@@ -25,6 +29,8 @@ Nightly jobs download calls and extract eligibility rules; the agent searches an
 - Keep secrets out of the code and out of git.
 - Every LLM call goes through `make_llm()`.
 - Every search goes through `make_search()`.
+- Agent steps are async: await model calls, and run blocking code with `asyncio.to_thread`.
+- Wrap each agent step in `log_step()`; never log the researcher's text.
 - Run `ruff check .` and `pytest` before committing. Tests must not use the network.
 - Deploy only when asked. Copy `fundmatch/` into the function folder first (see README).
 
