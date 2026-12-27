@@ -1,10 +1,11 @@
 """Stand-ins for BigQuery and Gemini, for demos and tests: SEARCH=fake and LLM_BACKEND=fake.
 
-No network, no cost. The calls are invented and the scores only count shared words.
+No network, no cost. The calls are invented. Scores depend on shared words, plus a fixed variation per call.
 """
 import asyncio
 import random
 import re
+import zlib
 from collections.abc import Callable, Sequence
 from typing import TypeVar
 
@@ -61,12 +62,18 @@ def _profile_answer(prompt: str) -> dict:
     return {"summary": text[:300], "keywords": _long_words(text)[:10]}
 
 
+def _score(shared: int, synopsis: str) -> int:
+    """0-4 without shared topics, 5-7 with one, 8-10 with more. The same call always gets the same score."""
+    lowest, steps = {0: (0, 5), 1: (5, 3)}.get(shared, (8, 3))
+    return lowest + zlib.crc32(synopsis.encode()) % steps
+
+
 def _check_answer(prompt: str) -> dict:
     researcher, _, call = prompt.partition("Funding call:")
     synopsis = call.partition("Synopsis:")[2].split("\n")[0]  # only that line, not the instructions after it
     shared = [w for w in _long_words(synopsis) if w in _long_words(researcher)]
     reason = f"Shared topics: {', '.join(shared)}." if shared else "No shared topics."
-    return {"fit_score": min(10, 1 + 4 * len(shared)), "fit_reason": f"(fake) {reason}"}
+    return {"fit_score": _score(len(shared), synopsis), "fit_reason": f"(fake) {reason}"}
 
 
 class FakeLLM:

@@ -29,3 +29,20 @@ jobs:
         run: ruff check .
       - name: Run the tests
         run: pytest
+
+  docker:
+    needs: test  # only when the tests have passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      IMAGE: fundmatch:${{ github.sha }}
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+      - name: Build the image (it is not published)
+        run: docker build --build-arg APP_VERSION=${{ github.sha }} --tag "$IMAGE" .
+      - name: Check that it starts, on a port of our choice
+        run: |
+          docker run --detach --name app -p 9000:9000 -e PORT=9000 -e SEARCH=fake -e LLM_BACKEND=fake "$IMAGE"
+          curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-all-errors http://localhost:9000/health || { docker logs app; exit 1; }
+          test "$(docker exec app id -u)" != 0

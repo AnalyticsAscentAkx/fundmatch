@@ -157,7 +157,8 @@ async def stream_matches(researcher: str,
             elif step == "check":
                 checks += output["checks"]
                 yield "progress", {"scored": len(checks), "total": total, "call": output["checks"][0]}
-                yield "top5", {"calls": best_calls(checks), "final": False}
+                if len(checks) < total:  # after the last score, the rank step sends the final top 5
+                    yield "top5", {"calls": best_calls(checks), "final": False}
             elif step == "rank":
                 yield "top5", {"calls": output["top"], "final": True}
     yield "done", {"checked": len(checks), "dropped_not_eligible": dropped_calls(checks)}
