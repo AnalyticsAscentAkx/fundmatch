@@ -10,7 +10,7 @@ from fundmatch import fakes
 
 FUNCTION = Path(__file__).parent.parent / "functions" / "agent" / "main.py"
 OPTIONAL_SETTINGS = ("SEARCH", "LLM_BACKEND", "TOP_K", "MIN_FIT", "LANGSMITH_TRACING", "LANGCHAIN_TRACING_V2",
-                     "DEMO_CODE")
+                     "DEMO_CODE", "APP_VERSION")
 
 
 def _refuse(*args: object) -> None:

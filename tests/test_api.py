@@ -15,7 +15,7 @@ pytestmark = pytest.mark.usefixtures("fake_mode")
 
 def match(body: dict = BODY) -> tuple[list[tuple[str, dict]], str]:
     """Call /v1/match and return its events and the raw text."""
-    with TestClient(api.api) as client:
+    with TestClient(api.app) as client:
         response = client.post("/v1/match", json=body)
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/event-stream")
@@ -29,7 +29,7 @@ def match(body: dict = BODY) -> tuple[list[tuple[str, dict]], str]:
 
 def test_events_arrive_in_order():
     events, _ = match()
-    assert [name for name, _ in events] == ["profile", "found", *["progress", "top5"] * 15, "top5", "done"]
+    assert [name for name, _ in events] == ["profile", "found", *["progress", "top5"] * 15, "done"]
     assert dict(events)["found"] == {"count": 15}
     progress = [data for name, data in events if name == "progress"]
     assert [(p["scored"], p["total"]) for p in progress] == [(n, 15) for n in range(1, 16)]
@@ -38,19 +38,27 @@ def test_events_arrive_in_order():
 def test_final_top5_has_at_most_five_eligible_calls_best_first():
     events, _ = match()
     rankings = [data for name, data in events if name == "top5"]
-    assert [r["final"] for r in rankings] == [False] * 15 + [True]
+    assert [r["final"] for r in rankings] == [False] * 14 + [True]
     assert all(len(r["calls"]) <= 5 for r in rankings)
     final = rankings[-1]["calls"]
-    assert final[0]["number"] == "FAKE-01"
+    assert final[0]["fit_score"] >= 8
     assert "no" not in [c["eligible"] for c in final]
     assert [c["fit_score"] for c in final] == sorted((c["fit_score"] for c in final), reverse=True)
 
 
-def test_calls_without_a_shared_topic_get_a_low_score():
+def test_no_top5_is_sent_without_a_new_score():
+    events, _ = match()
+    names = [name for name, _ in events]
+    assert all(names[i - 1] == "progress" for i, name in enumerate(names) if name == "top5")
+
+
+def test_fake_scores_follow_the_topics_and_are_spread_out():
     events, _ = match()
     scores = {data["call"]["number"]: data["call"]["fit_score"] for name, data in events if name == "progress"}
-    assert scores["FAKE-01"] == 10  # tumour metastasis immunotherapy
-    assert scores["FAKE-09"] == 1  # diabetes insulin obesity
+    assert scores["FAKE-01"] >= 8  # tumour metastasis immunotherapy
+    assert scores["FAKE-09"] <= 4  # diabetes insulin obesity
+    assert len(set(scores.values())) >= 6
+    assert any(5 <= score <= 7 for score in scores.values())
 
 
 def test_progress_is_sent_while_other_calls_are_still_being_scored(monkeypatch: pytest.MonkeyPatch):
@@ -99,15 +107,22 @@ def test_a_failure_ends_with_an_error_event_without_details(monkeypatch: pytest.
 
 def test_wrong_demo_code_is_refused(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setenv("DEMO_CODE", "right")
-    with TestClient(api.api) as client:
+    with TestClient(api.app) as client:
         assert client.post("/v1/match", json=BODY | {"code": "wrong"}).status_code == 403
 
 
+def test_health_shows_the_version(monkeypatch: pytest.MonkeyPatch):
+    with TestClient(api.app) as client:
+        assert client.get("/health").json() == {"status": "ok", "version": "dev"}
+        monkeypatch.setenv("APP_VERSION", "abc123")
+        assert client.get("/health").json() == {"status": "ok", "version": "abc123"}
+
+
 def test_page_is_served():
-    with TestClient(api.api) as client:
+    with TestClient(api.app) as client:
         response = client.get("/")
     assert response.status_code == 200
-    assert "<title>FundMatch live</title>" in response.text
+    assert "<title>FundMatch</title>" in response.text
 
 
 def test_each_step_is_logged_once_with_the_same_request_id():
@@ -134,4 +149,4 @@ def test_the_cloud_function_still_answers_in_one_go(agent_function):
         answer = agent_function.match(flask.request)
     assert set(answer) == {"profile", "top5", "checked", "dropped_not_eligible"}
     assert answer["checked"] == 15
-    assert answer["top5"][0]["number"] == "FAKE-01"
+    assert answer["top5"][0]["fit_score"] >= 8

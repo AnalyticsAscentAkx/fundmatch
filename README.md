@@ -64,7 +64,7 @@ Try it on your own machine, with invented calls and no Google Cloud:
 
 ```
 pip install -r requirements-api.txt
-SEARCH=fake LLM_BACKEND=fake uvicorn fundmatch.api:api --port 8000
+SEARCH=fake LLM_BACKEND=fake MIN_FIT=0 uvicorn fundmatch.api:app --port 8000
 ```
 
 Then open http://localhost:8000. `POST /v1/match` takes `researcher`, optional `organisation` and `code`, and streams server-sent events:
@@ -74,11 +74,24 @@ Then open http://localhost:8000. `POST /v1/match` takes `researcher`, optional `
 | `profile` | `summary`, `keywords` |
 | `found` | `count` |
 | `progress` (once per call) | `scored`, `total`, `call` (with its fit score) |
-| `top5` (after each score, and once at the end) | `calls`, `final` |
+| `top5` (after each score; the last one has `final: true`) | `calls`, `final` |
 | `done` | `checked`, `dropped_not_eligible` |
 | `error` (instead of the rest) | `message` |
 
 A `: heartbeat` comment every 3 seconds keeps the connection open. Each step writes one JSON log line with `request_id`, `step`, `status` and `duration_ms`.
+
+`GET /health` answers with the status and `APP_VERSION`.
+
+## Docker
+
+The `Dockerfile` packs the streaming API into an image. To try it in fake mode:
+
+```
+docker build --build-arg APP_VERSION=local -t fundmatch .
+docker run --rm -p 8080:8080 -e SEARCH=fake -e LLM_BACKEND=fake -e MIN_FIT=0 fundmatch
+```
+
+Then open http://localhost:8080. GitHub also builds the image after the tests pass, but does not publish it.
 
 ## Shared package
 
@@ -118,6 +131,7 @@ All of them are read in `fundmatch/config.py`.
 | --- | --- |
 | download | `BUCKET`, `MAX_DETAILS` |
 | extract | `BUCKET`, `PROJECT`, `GEMINI_MODEL`, `LLM_REGION`, `MAX_CALLS`, optional `LLM_BACKEND=claude` + `CLAUDE_MODEL` |
+| streaming API | same as agent, plus `APP_VERSION` (shown by `/health`) |
 | agent | `PROJECT`, `GEMINI_MODEL`, `LLM_REGION`, optional `LLM_BACKEND` (`gemini`, `claude` + `CLAUDE_MODEL`, or `fake`), `SEARCH` (`bigquery` or `fake`), `DEMO_CODE`, `TOP_K` (15), `MIN_FIT` (0 = always show top 5) |
 
 Built with AI-assisted development (Claude).

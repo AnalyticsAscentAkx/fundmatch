@@ -10,7 +10,7 @@ Nightly jobs download calls and extract eligibility rules; the agent searches an
   - `config.py` - all settings (environment variables)
   - `models.py` - `FundingCall` and the eligibility rule
   - `agent.py` - the LangGraph agent (async): `find_matches()`, `stream_matches()`
-  - `api.py`, `page.html` - FastAPI app that streams progress, and its page
+  - `api.py`, `page.html` - FastAPI app that streams progress, and its page (packed by `Dockerfile`)
   - `search.py` - `CallSearch` interface, `BigQuerySearch`, `make_search()`
   - `llm.py` - `LLM` interface, Gemini and Claude, `make_llm()`
   - `fakes.py` - fake search and model (`SEARCH=fake`, `LLM_BACKEND=fake`)

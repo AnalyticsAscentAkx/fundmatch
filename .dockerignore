@@ -1,0 +1,19 @@
+# Not needed in the image
+.git
+.github
+.venv
+*.egg-info
+
+# Secrets
+.env
+
+# Caches
+**/__pycache__
+**/*.pyc
+.ruff_cache
+.pytest_cache
+
+# Test output
+.coverage
+htmlcov
+test-results

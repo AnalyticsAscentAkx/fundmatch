@@ -50,7 +50,11 @@ class Settings:
     def min_fit(self) -> int:
         return int(os.environ.get("MIN_FIT", "5"))
 
-    # ---------- demo page ----------
+    # ---------- web app ----------
+    @property
+    def app_version(self) -> str:
+        return os.environ.get("APP_VERSION", "dev")
+
     @property
     def demo_code(self) -> str | None:
         return os.environ.get("DEMO_CODE")

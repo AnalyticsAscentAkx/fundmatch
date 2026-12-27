@@ -1,8 +1,8 @@
 """Web API that shows the agent's progress live.
 
-POST /v1/match streams server-sent events: profile, found, progress and top5 (once per scored call), done.
+POST /v1/match streams server-sent events: profile, found, progress and top5 (for every scored call), done.
 If something breaks midway, the last event is "error".
-Try it without Google Cloud: SEARCH=fake LLM_BACKEND=fake uvicorn fundmatch.api:api --port 8000
+Try it without Google Cloud: SEARCH=fake LLM_BACKEND=fake uvicorn fundmatch.api:app --port 8000
 """
 import asyncio
 import json
@@ -37,7 +37,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-api = FastAPI(title="FundMatch", lifespan=lifespan)
+app = FastAPI(title="FundMatch", lifespan=lifespan)
 
 
 def _sse(event: str, data: dict) -> str:
@@ -73,12 +73,17 @@ async def _event_stream(body: MatchRequest) -> AsyncIterator[str]:
             task.cancel()
 
 
-@api.get("/", response_class=HTMLResponse)
+@app.get("/", response_class=HTMLResponse)
 async def page() -> str:
     return PAGE
 
 
-@api.post("/v1/match")
+@app.get("/health")
+async def health() -> dict[str, str]:
+    return {"status": "ok", "version": settings.app_version}
+
+
+@app.post("/v1/match")
 async def match(body: MatchRequest) -> StreamingResponse:
     if settings.demo_code and body.code != settings.demo_code:
         raise HTTPException(403, "wrong demo code")
