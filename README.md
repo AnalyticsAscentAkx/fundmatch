@@ -58,7 +58,7 @@ A few cents per search (Gemini on Vertex AI). The full build stayed under €10.
 
 ## Live progress (streaming API)
 
-`fundmatch/api.py` runs the same agent but shows each step as it happens. It is not deployed; the live demo still uses `functions/agent`.
+`fundmatch/api.py` runs the same agent but shows each step as it happens. The deploy pipeline puts it on Cloud Run (see Deploying).
 
 Try it on your own machine, with invented calls and no Google Cloud:
 
@@ -91,7 +91,24 @@ docker build --build-arg APP_VERSION=local -t fundmatch .
 docker run --rm -p 8080:8080 -e SEARCH=fake -e LLM_BACKEND=fake -e MIN_FIT=0 fundmatch
 ```
 
-Then open http://localhost:8080. GitHub also builds the image after the tests pass, but does not publish it.
+Then open http://localhost:8080. GitHub also builds the image after the tests pass.
+
+## Deploying
+
+Every merge into `main` runs `.github/workflows/tests.yml`:
+
+```
+tests -> build and check the image -> store it -> staging + /health -> wait for approval -> production + /health
+```
+
+- The same image goes to staging (`fundmatch-staging`) and production (`fundmatch-agent`). Only the image changes; each service keeps its own settings.
+- `/health` shows the commit that is running. An old run cannot be approved once staging has a newer version.
+- GitHub logs in without a key (Workload Identity Federation), only from the `main` branch of this repo.
+- To go back: Cloud Run > `fundmatch-agent` > Revisions > Manage traffic > 100% to the older revision. Send traffic back to "latest" before the next deploy, or the new version gets no visitors.
+
+One-time setup, in Google Cloud Shell: `bash scripts/setup_deploy.sh`. Then, on GitHub, add the variables `GCP_PROJECT` and `GCP_WIF_PROVIDER` it prints, and an environment `production` with a required reviewer.
+
+The nightly functions are not part of this and are still deployed by hand.
 
 ## Shared package
 

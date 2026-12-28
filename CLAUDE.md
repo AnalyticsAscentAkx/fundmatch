@@ -17,7 +17,8 @@ Nightly jobs download calls and extract eligibility rules; the agent searches an
   - `logs.py` - one JSON log line per step
 - `functions/download/` - nightly: Grants.gov to Cloud Storage
 - `functions/extract/` - nightly: a model reads the eligibility rules of new calls
-- `functions/agent/` - the live demo: page and `POST /match`, answers in one go
+- `functions/agent/` - the first version of the demo, as a function; replaced by `api.py` once the pipeline deploys
+- `scripts/` - deploy, health check and one-time Google Cloud setup, used by `.github/workflows/tests.yml`
 - `tests/` - pytest tests, no network
 - `sql/nightly_refresh.sql` - nightly: load into BigQuery and embed new calls
 
@@ -32,7 +33,8 @@ Nightly jobs download calls and extract eligibility rules; the agent searches an
 - Agent steps are async: await model calls, and run blocking code with `asyncio.to_thread`.
 - Wrap each agent step in `log_step()`; never log the researcher's text.
 - Run `ruff check .` and `pytest` before committing. Tests must not use the network.
-- Deploy only when asked. Copy `fundmatch/` into the function folder first (see README).
+- A merge into `main` deploys to staging, then to production after approval.
+- Deploy the nightly functions only when asked. Copy `fundmatch/` into the function folder first (see README).
 
 ## Anti-patterns to avoid
 
