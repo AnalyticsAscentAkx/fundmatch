@@ -1,4 +1,4 @@
-name: Tests
+name: Tests and deploy
 
 # When to run: on every pull request, and after every merge into main.
 on:
@@ -6,9 +6,15 @@ on:
   push:
     branches: [main]
 
-# The job may read the code, but not change anything.
+# The jobs may read the code, but not change anything.
 permissions:
   contents: read
+
+# Where the app runs. The two "vars" are set on GitHub: Settings > Secrets and variables > Actions > Variables.
+env:
+  PROJECT: ${{ vars.GCP_PROJECT }}
+  REGION: europe-west4
+  REPOSITORY: europe-west4-docker.pkg.dev/${{ vars.GCP_PROJECT }}/fundmatch/app
 
 jobs:
   test:
@@ -34,15 +40,90 @@ jobs:
     needs: test  # only when the tests have passed
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write  # lets the job prove to Google who it is; no key needed
+    outputs:
+      digest: ${{ steps.push.outputs.digest }}
     env:
       IMAGE: fundmatch:${{ github.sha }}
     steps:
       - name: Get the code
         uses: actions/checkout@v7
-      - name: Build the image (it is not published)
+      - name: Build the image
         run: docker build --build-arg APP_VERSION=${{ github.sha }} --tag "$IMAGE" .
       - name: Check that it starts, on a port of our choice
         run: |
           docker run --detach --name app -p 9000:9000 -e PORT=9000 -e SEARCH=fake -e LLM_BACKEND=fake "$IMAGE"
           curl --fail --silent --show-error --retry 15 --retry-delay 1 --retry-all-errors http://localhost:9000/health || { docker logs app; exit 1; }
           test "$(docker exec app id -u)" != 0
+
+      # From here on only after a merge into main, never for a pull request.
+      - name: Log in to Google without a key
+        if: github.event_name == 'push'
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: fundmatch-deployer@${{ vars.GCP_PROJECT }}.iam.gserviceaccount.com
+      - name: Install the gcloud tool
+        if: github.event_name == 'push'
+        uses: google-github-actions/setup-gcloud@v3
+      - name: Store the image that was just checked
+        id: push
+        if: github.event_name == 'push'
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker tag "$IMAGE" "$REPOSITORY:$GITHUB_SHA"
+          docker push "$REPOSITORY:$GITHUB_SHA"
+          digest="$(docker image inspect --format '{{index .RepoDigests 0}}' "$REPOSITORY:$GITHUB_SHA" | cut -d@ -f2)"
+          test -n "$digest"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+  staging:
+    needs: docker
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: staging  # one at a time
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+      - name: Log in to Google without a key
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: fundmatch-deployer@${{ vars.GCP_PROJECT }}.iam.gserviceaccount.com
+      - name: Install the gcloud tool
+        uses: google-github-actions/setup-gcloud@v3
+      - name: Deploy to staging and check /health
+        id: deploy
+        run: scripts/deploy.sh fundmatch-staging "$REPOSITORY@${{ needs.docker.outputs.digest }}" "$GITHUB_SHA"
+
+  production:
+    needs: [docker, staging]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production  # waits here until the reviewer approves
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+      - name: Check that staging still runs this version (stops the approval of an old run)
+        run: scripts/check_health.sh "${{ needs.staging.outputs.url }}" "$GITHUB_SHA"
+      - name: Log in to Google without a key
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: fundmatch-deployer@${{ vars.GCP_PROJECT }}.iam.gserviceaccount.com
+      - name: Install the gcloud tool
+        uses: google-github-actions/setup-gcloud@v3
+      - name: Deploy the same image to production and check /health
+        run: scripts/deploy.sh fundmatch-agent "$REPOSITORY@${{ needs.docker.outputs.digest }}" "$GITHUB_SHA"
