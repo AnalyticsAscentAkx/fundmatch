@@ -1,0 +1,1122 @@
+{
+  "date": "2026-12-29_2215",
+  "commit": "2b2de6dea2c3d24c540b9ba2fe7261186f5f0774",
+  "backend": "gemini",
+  "model": "gemini-3.8-flash",
+  "search": "bigquery",
+  "top_k": 15,
+  "min_fit": 0,
+  "cases": [
+    {
+      "id": 1,
+      "name": "funded abstract A, Germany",
+      "result": "pass",
+      "why": "PAR-24-293: place 1, score 10, eligible yes",
+      "precision_at_5": 0.2,
+      "seconds": 16.5,
+      "profile": {
+        "summary": "This research focuses on the development of novel RNA interference (RNAi) therapeutics to treat Huntington's disease. The investigator employs an engineered trivalent siRNA scaffold to concurrently silence mutant huntingtin, target MSH3 to halt somatic CAG trinucleotide repeat expansion, and downregulate pathogenic huntingtin exon 1 splice variants in the brain. The translational program encompasses preclinical safety, pharmacology, and biodistribution across rodent and large animal models to advance toward an investigational new drug (IND) application.",
+        "keywords": [
+          "huntington's disease",
+          "rna interference",
+          "sirna therapeutics",
+          "mutant huntingtin",
+          "somatic expansion",
+          "msh3",
+          "oligonucleotide delivery",
+          "neurodegenerative diseases"
+        ]
+      },
+      "top5": [
+        {
+          "number": "PAR-24-293",
+          "title": "Blueprint Neurotherapeutics Network (BPN): Biologic-based Drug Discovery and Development for Disorders of the Nervous System (UG3/UH3 Clinical Trial Optional)",
+          "fit_score": 10,
+          "eligible": "yes",
+          "fit_reason": "The researcher's preclinical development of an oligonucleotide-based RNAi therapeutic for Huntington's disease perfectly matches this funding call's focus on translating biologic and gene-based therapeutics for nervous system disorders toward IND-enabling studies.",
+          "distance": 0.309
+        },
+        {
+          "number": "PAR-25-059",
+          "title": "Innovation Grants to Nurture Initial Translational Efforts (IGNITE): Assay Development and Neurotherapeutic Agent Identification (R61/R33 Clinical Trial Not Allowed)",
+          "fit_score": 4,
+          "eligible": "yes",
+          "fit_reason": "While the call focuses on neurotherapeutics for neurological disorders like Huntington's disease, it specifically supports early-stage in vitro/ex vivo assay development and screening to identify agents, whereas this researcher is already conducting advanced preclinical pharmacology and safety studies in large animals toward an IND application.",
+          "distance": 0.324
+        },
+        {
+          "number": "PAR-28-054",
+          "title": "Innovation Grants to Nurture Initial Translational Efforts (IGNITE): Assay Development and Therapeutic Agent Identification (R61/R33 Clinical Trial Not Allowed)",
+          "fit_score": 4,
+          "eligible": "yes",
+          "fit_reason": "While the researcher's focus on Huntington's disease falls within NINDS's scope, their project is at an advanced IND-enabling preclinical pharmacology and safety stage rather than the early-stage assay development and therapeutic screening targeted by this IGNITE call.",
+          "distance": 0.333
+        },
+        {
+          "number": "PAR-27-065",
+          "title": "NINDS Efficacy and Exploratory Clinical Trials (UG3/UH3 - Clinical Trial Required)",
+          "fit_score": 3,
+          "eligible": "yes",
+          "fit_reason": "While the neurological disease focus aligns with NINDS, this funding call strictly requires human clinical trials, whereas the researcher is currently at the preclinical and IND-enabling animal testing stage.",
+          "distance": 0.33
+        },
+        {
+          "number": "RFA-NS-26-002",
+          "title": "Investigate Novel Therapeutic Interventions and Testing Strategies for Neurological Disorders Including to Treat, Modify and Prevent the Development of Epilepsy (U24 Clinical Trial Not Allowed)",
+          "fit_score": 3,
+          "eligible": "unclear",
+          "fit_reason": "While the researcher develops therapies for a neurological disorder (Huntington's disease), the call focuses on preclinical testing strategies and models with an emphasis on epilepsy, and utilizes a U24 cooperative agreement mechanism rather than supporting single-disease drug development pipelines.",
+          "distance": 0.324
+        }
+      ],
+      "checked": [
+        {
+          "number": "PAR-24-293",
+          "fit_score": 10,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-25-327",
+          "fit_score": 4,
+          "eligible": "no"
+        },
+        {
+          "number": "PAR-25-059",
+          "fit_score": 4,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-28-054",
+          "fit_score": 4,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-27-065",
+          "fit_score": 3,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-NS-26-002",
+          "fit_score": 3,
+          "eligible": "unclear"
+        },
+        {
+          "number": "PAR-25-060",
+          "fit_score": 2,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-NS-28-012",
+          "fit_score": 2,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-28-043",
+          "fit_score": 1,
+          "eligible": "unclear"
+        },
+        {
+          "number": "PAR-25-024",
+          "fit_score": 1,
+          "eligible": "no"
+        },
+        {
+          "number": "RFA-MH-26-120",
+          "fit_score": 1,
+          "eligible": "no"
+        },
+        {
+          "number": "RFA-NS-26-034",
+          "fit_score": 1,
+          "eligible": "unclear"
+        },
+        {
+          "number": "RFA-DA-28-015",
+          "fit_score": 1,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-27-081",
+          "fit_score": 1,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-DC-27-004",
+          "fit_score": 0,
+          "eligible": "no"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "funded abstract B, Germany",
+      "result": "pass",
+      "why": "PAR-25-184: place 2, score 10, eligible yes",
+      "precision_at_5": 0.2,
+      "seconds": 20.6,
+      "profile": {
+        "summary": "This research focuses on using functional connectivity-guided repetitive transcranial magnetic stimulation (rTMS) to engage and modulate cortico-amygdala circuits in posttraumatic stress disorder (PTSD). By combining interleaved TMS with functional magnetic resonance imaging (TMS/fMRI) and psychophysiological assessments of fear extinction, the work interrogates the neural mechanisms underlying symptom improvement. The overarching objective is to identify predictive neuroimaging biomarkers and develop circuit-targeted neurotherapeutics for trauma- and anxiety-related disorders.",
+        "keywords": [
+          "transcranial magnetic stimulation",
+          "posttraumatic stress disorder",
+          "amygdala",
+          "interleaved tms/fmri",
+          "functional connectivity",
+          "fear extinction",
+          "neuromodulation",
+          "neural circuits"
+        ]
+      },
+      "top5": [
+        {
+          "number": "PAR-25-183",
+          "title": "Early Stage Testing of Pharmacologic or Neuromodulatory Device-based Interventions for the Treatment of Mental Disorders (R33- Clinical Trial Required)",
+          "fit_score": 10,
+          "eligible": "yes",
+          "fit_reason": "The researcher's work on circuit-targeted rTMS for PTSD directly aligns with the funding call's focus on early-stage testing of neuromodulatory device-based interventions using an experimental therapeutics approach to evaluate target engagement and clinical efficacy in mental disorders.",
+          "distance": 0.323
+        },
+        {
+          "number": "PAR-25-184",
+          "title": "Early Stage Testing of Pharmacologic or Neuromodulatory Device-based Interventions for the Treatment of Mental Disorders (R61/R33 Clinical Trial Required)",
+          "fit_score": 10,
+          "eligible": "yes",
+          "fit_reason": "The funding call specifically seeks early-stage testing of neuromodulatory device-based interventions that evaluate target engagement and mechanisms of action in mental disorders, perfectly aligning with the researcher's focus on connectivity-guided rTMS targeting cortico-amygdala circuits in PTSD.",
+          "distance": 0.331
+        },
+        {
+          "number": "PAR-25-179",
+          "title": "Confirmatory Efficacy Clinical Trials of Non-Pharmacological and Pharmacological Interventions for Mental Disorders (R01 Clinical Trial Required)",
+          "fit_score": 8,
+          "eligible": "yes",
+          "fit_reason": "The researcher develops circuit-targeted rTMS interventions for PTSD using an experimental therapeutics approach, which closely aligns with this NIMH call for efficacy trials of non-pharmacological interventions for mental disorders.",
+          "distance": 0.348
+        },
+        {
+          "number": "PAR-25-291",
+          "title": "Utilizing Invasive Recording and Stimulating Opportunities in Humans to Advance Neural Circuitry Understanding of Mental Health Disorders (R21 Clinical Trial Optional)",
+          "fit_score": 3,
+          "eligible": "yes",
+          "fit_reason": "While the researcher focuses on neural circuits in mental health disorders, their work relies exclusively on non-invasive modalities (rTMS and fMRI), whereas the funding call explicitly requires invasive human neural recording and stimulation techniques.",
+          "distance": 0.328
+        },
+        {
+          "number": "PAR-25-287",
+          "title": "Neuromodulation/Neurostimulation Device Development for Mental Health Applications (R01 Clinical Trial Not Allowed)",
+          "fit_score": 3,
+          "eligible": "yes",
+          "fit_reason": "While the researcher studies rTMS for mental health, this call specifically funds engineering and device development for novel stimulation hardware/software rather than clinical neuroscience, biomarker discovery, or circuit-mapping applications.",
+          "distance": 0.339
+        }
+      ],
+      "checked": [
+        {
+          "number": "PAR-25-183",
+          "fit_score": 10,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-25-184",
+          "fit_score": 10,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-25-180",
+          "fit_score": 10,
+          "eligible": "no"
+        },
+        {
+          "number": "PAR-25-179",
+          "fit_score": 8,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-25-291",
+          "fit_score": 3,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-25-287",
+          "fit_score": 3,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-NS-27-015",
+          "fit_score": 2,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-26-049",
+          "fit_score": 2,
+          "eligible": "unclear"
+        },
+        {
+          "number": "PAR-25-207",
+          "fit_score": 2,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-25-286",
+          "fit_score": 2,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-NS-27-002",
+          "fit_score": 2,
+          "eligible": "no"
+        },
+        {
+          "number": "PAR-25-290",
+          "fit_score": 2,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-25-285",
+          "fit_score": 1,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-MH-27-150",
+          "fit_score": 1,
+          "eligible": "unclear"
+        },
+        {
+          "number": "RFA-MH-28-115",
+          "fit_score": 0,
+          "eligible": "unclear"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "broad parent R01, Germany",
+      "result": "fail",
+      "why": "PA-25-305 was not among the 15 calls the search found",
+      "precision_at_5": 0.0,
+      "seconds": 14.4,
+      "profile": {
+        "summary": "This researcher focuses on reducing type 2 diabetes and obesity disparities among high-risk African American adults through culturally tailored lifestyle interventions. Their work employs cluster randomized controlled trials within faith-based and community settings to evaluate enhanced Diabetes Prevention Program models that address social determinants of health, including food access and physical activity barriers. Additionally, the research incorporates implementation science and process evaluations to examine intervention fidelity, cost-effectiveness, and scalability for broader public health impact.",
+        "keywords": [
+          "prediabetes",
+          "type 2 diabetes",
+          "health disparities",
+          "diabetes prevention program",
+          "lifestyle intervention",
+          "cluster randomized controlled trial",
+          "social determinants of health",
+          "food insecurity",
+          "obesity"
+        ]
+      },
+      "top5": [
+        {
+          "number": "FOR-MD-25-002",
+          "title": "Forecast to Renew the Notice of Funding Opportunity Announcement for the Multiple Chronic Disease Research Centers",
+          "fit_score": 9,
+          "eligible": "unclear",
+          "fit_reason": "The funding opportunity focuses on implementing interventions for multiple chronic conditions and health disparities in community settings using implementation science, which directly aligns with the researcher's expertise in culturally tailored diabetes and obesity prevention among African American populations.",
+          "distance": 0.342
+        },
+        {
+          "number": "FOR-MD-25-004",
+          "title": "Forecast to Publish a Funding Opportunity Announcement for Research Centers in Minority Institutions (RCMI) (U54 - Clinical Trial Optional)",
+          "fit_score": 8,
+          "eligible": "unclear",
+          "fit_reason": "The funding call's focus on health disparities research, community-engaged behavioral interventions, and population science strongly matches the researcher's expertise in culturally tailored diabetes prevention and health equity.",
+          "distance": 0.368
+        },
+        {
+          "number": "FOR-MD-25-008",
+          "title": "Notice of Intent to Publish a Forecast for EmbraceHealth Clinical Research Network to Reduce Health Disparities – Research Sites",
+          "fit_score": 6,
+          "eligible": "unclear",
+          "fit_reason": "While the researcher's focus on diabetes disparities and implementation science aligns with the call's emphasis on testing behavioral interventions in populations experiencing disparities, the network requires a heavy clinical infrastructure (EHR harmonization, clinician recruitment, and primary care workflows) distinct from their community- and faith-based settings.",
+          "distance": 0.343
+        },
+        {
+          "number": "FOR-MD-25-003",
+          "title": "Forecast to Publish a Notice of Funding Opportunity Announcement for Addressing Determinants of Health Disparities Among Rural Populations (R01 - Clinical Trial Optional)",
+          "fit_score": 6,
+          "eligible": "unclear",
+          "fit_reason": "While the researcher's focus on community- and faith-based interventions, health disparities, and implementation science aligns well with the call's methodologies, the funding opportunity strictly requires a focus on rural populations, which is not explicitly part of the researcher's profile.",
+          "distance": 0.348
+        },
+        {
+          "number": "FOR-MD-25-009",
+          "title": "Forecast to Publish a Funding Opportunity Announcement for EmbraceHealth Clinical Research Network to Reduce Health Disparities – Coordinating Center",
+          "fit_score": 4,
+          "eligible": "unclear",
+          "fit_reason": "While the health disparities focus aligns, this funding call specifically seeks a U24 Coordinating Center focused on network administration, data management, and biostatistical infrastructure rather than a research site to conduct lifestyle interventions.",
+          "distance": 0.357
+        }
+      ],
+      "checked": [
+        {
+          "number": "FOR-MD-25-002",
+          "fit_score": 9,
+          "eligible": "unclear"
+        },
+        {
+          "number": "FOR-MD-25-004",
+          "fit_score": 8,
+          "eligible": "unclear"
+        },
+        {
+          "number": "FOR-MD-25-003",
+          "fit_score": 6,
+          "eligible": "unclear"
+        },
+        {
+          "number": "FOR-MD-25-008",
+          "fit_score": 6,
+          "eligible": "unclear"
+        },
+        {
+          "number": "PAR-25-317",
+          "fit_score": 5,
+          "eligible": "no"
+        },
+        {
+          "number": "PAR-24-330",
+          "fit_score": 4,
+          "eligible": "no"
+        },
+        {
+          "number": "PAR-25-299",
+          "fit_score": 4,
+          "eligible": "no"
+        },
+        {
+          "number": "FOR-MD-25-005",
+          "fit_score": 4,
+          "eligible": "unclear"
+        },
+        {
+          "number": "FOR-MD-25-009",
+          "fit_score": 4,
+          "eligible": "unclear"
+        },
+        {
+          "number": "PAR-25-292",
+          "fit_score": 3,
+          "eligible": "no"
+        },
+        {
+          "number": "RFA-MD-27-004",
+          "fit_score": 3,
+          "eligible": "unclear"
+        },
+        {
+          "number": "PAR-25-098",
+          "fit_score": 3,
+          "eligible": "no"
+        },
+        {
+          "number": "PAR-26-001",
+          "fit_score": 2,
+          "eligible": "no"
+        },
+        {
+          "number": "PAR-25-069",
+          "fit_score": 1,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-DK-28-115",
+          "fit_score": 0,
+          "eligible": "unclear"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "US-only call, Germany",
+      "result": "pass",
+      "why": "PAR-25-122: eligible no, expected no",
+      "precision_at_5": null,
+      "seconds": 13.2,
+      "profile": {
+        "summary": "This research investigates the pathogenic molecular mechanisms and therapeutic strategies for rare autophagic vacuolar myopathies, specifically X-linked myopathy with excessive autophagy (XMEA) driven by VMA21 mutations. Using novel knock-in mouse and mutant zebrafish models alongside patient-derived cells, the program examines defects in V-ATPase function, autolysosome acidification, and progressive muscle degeneration. The work also integrates proteomic biomarker discovery with preclinical translational pharmacology to evaluate candidate therapeutic compounds, such as edaravone, for treating neuromuscular diseases.",
+        "keywords": [
+          "autophagic vacuolar myopathies",
+          "x-linked myopathy with excessive autophagy",
+          "vma21",
+          "v-atpase",
+          "lysosomal acidification",
+          "edaravone",
+          "neuromuscular disorders",
+          "proteomic profiling"
+        ]
+      },
+      "top5": [
+        {
+          "number": "PAR-25-060",
+          "title": "Innovation Grants to Nurture Initial Translational Efforts (IGNITE): Development and Validation of Model Systems to Facilitate Neurotherapeutic Discovery (R61/R33 Clinical Trial Not Allowed)",
+          "fit_score": 9,
+          "eligible": "yes",
+          "fit_reason": "The researcher's work on developing and validating novel mouse, zebrafish, and patient cell models of a rare neuromuscular disorder for preclinical therapeutic evaluation directly aligns with the funding call's objective to develop and validate translational model systems for neurotherapeutic discovery.",
+          "distance": 0.373
+        },
+        {
+          "number": "PAR-25-059",
+          "title": "Innovation Grants to Nurture Initial Translational Efforts (IGNITE): Assay Development and Neurotherapeutic Agent Identification (R61/R33 Clinical Trial Not Allowed)",
+          "fit_score": 9,
+          "eligible": "yes",
+          "fit_reason": "The funding call supports in vitro/ex vivo assay development and screening to identify therapeutic agents for neuromuscular disorders, which directly aligns with the researcher's work on patient-derived models and translational pharmacology for autophagic vacuolar myopathies.",
+          "distance": 0.376
+        },
+        {
+          "number": "RFA-HD-28-004",
+          "title": "Senator Paul D. Wellstone Muscular Dystrophy Specialized Research Centers (MDSRC)",
+          "fit_score": 5,
+          "eligible": "unclear",
+          "fit_reason": "While the researcher studies progressive muscle degeneration and therapy development for hereditary myopathies, the Wellstone Centers are legislatively focused specifically on the muscular dystrophies rather than autophagic vacuolar myopathies like XMEA.",
+          "distance": 0.358
+        },
+        {
+          "number": "PAR-25-266",
+          "title": "Innovative Screening Approaches and Therapies for Screenable Disorders in Newborns (R21 - Clinical Trial Optional)",
+          "fit_score": 4,
+          "eligible": "yes",
+          "fit_reason": "While the researcher develops preclinical therapeutic strategies for a rare genetic disease (XMEA), X-linked myopathy with excessive autophagy is typically a childhood-to-adult onset condition and is not an established or high-priority candidate for newborn screening panels.",
+          "distance": 0.373
+        },
+        {
+          "number": "PAR-25-185",
+          "title": "Screening and Functional Validation of Genomic Variants Associated with Human Congenital Anomalies (R01 Clinical Trial Not Allowed)",
+          "fit_score": 3,
+          "eligible": "yes",
+          "fit_reason": "The funding call focuses on the screening and functional validation of uncharacterized genomic variants associated with human congenital anomalies, whereas the researcher's work centers on disease mechanisms and preclinical therapeutic testing for a specific, established neuromuscular myopathy (XMEA).",
+          "distance": 0.371
+        }
+      ],
+      "checked": [
+        {
+          "number": "RFA-TR-25-002",
+          "fit_score": 10,
+          "eligible": "no"
+        },
+        {
+          "number": "PAR-25-059",
+          "fit_score": 9,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-25-024",
+          "fit_score": 9,
+          "eligible": "no"
+        },
+        {
+          "number": "PAR-25-060",
+          "fit_score": 9,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-25-122",
+          "fit_score": 7,
+          "eligible": "no"
+        },
+        {
+          "number": "RFA-HD-28-004",
+          "fit_score": 5,
+          "eligible": "unclear"
+        },
+        {
+          "number": "PAR-25-450",
+          "fit_score": 5,
+          "eligible": "no"
+        },
+        {
+          "number": "PAR-25-266",
+          "fit_score": 4,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-25-327",
+          "fit_score": 4,
+          "eligible": "no"
+        },
+        {
+          "number": "PAR-25-185",
+          "fit_score": 3,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-27-136",
+          "fit_score": 3,
+          "eligible": "unclear"
+        },
+        {
+          "number": "PAR-25-265",
+          "fit_score": 3,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-28-084",
+          "fit_score": 1,
+          "eligible": "unclear"
+        },
+        {
+          "number": "FOR-TR-27-002",
+          "fit_score": 1,
+          "eligible": "unclear"
+        },
+        {
+          "number": "RFA-OD-27-003",
+          "fit_score": 0,
+          "eligible": "yes"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "US-only call, USA",
+      "result": "pass",
+      "why": "PAR-25-122: eligible yes, expected yes",
+      "precision_at_5": 0.2,
+      "seconds": 12.3,
+      "profile": {
+        "summary": "This research focuses on delineating the molecular mechanisms and therapeutic targets for rare autophagic vacuolar myopathies, specifically X-linked myopathy with excessive autophagy (XMEA) caused by VMA21 mutations and impaired autolysosome acidification. Using newly developed Vma21 knock-in mouse and mutant zebrafish models alongside patient cells, the lab investigates disease pathogenesis and seeks to identify diagnostic and progression biomarkers. Furthermore, the program emphasizes translational drug repurposing and preclinical validation, currently evaluating autophagy and oxidative stress inhibitors such as edaravone for therapeutic efficacy.",
+        "keywords": [
+          "x-linked myopathy with excessive autophagy",
+          "autophagic vacuolar myopathy",
+          "vma21",
+          "v-atpase",
+          "lysosomal acidification",
+          "edaravone",
+          "disease biomarkers",
+          "neuromuscular disorders"
+        ]
+      },
+      "top5": [
+        {
+          "number": "RFA-TR-25-002",
+          "title": "Preclinical Proof of Concept Studies for Rare Diseases (R21 Clinical Trial Not Allowed)",
+          "fit_score": 10,
+          "eligible": "yes",
+          "fit_reason": "The researcher's work on preclinical drug repurposing and efficacy testing in established mouse and zebrafish models of rare autophagic myopathy perfectly aligns with the call's objective to fund preclinical proof-of-concept studies for rare disease therapeutics.",
+          "distance": 0.34
+        },
+        {
+          "number": "PAR-25-060",
+          "title": "Innovation Grants to Nurture Initial Translational Efforts (IGNITE): Development and Validation of Model Systems to Facilitate Neurotherapeutic Discovery (R61/R33 Clinical Trial Not Allowed)",
+          "fit_score": 10,
+          "eligible": "yes",
+          "fit_reason": "The researcher develops and validates animal and cellular model systems for a rare neuromuscular disorder (XMEA) to enable preclinical therapeutic evaluation, aligning directly with the IGNITE FOA's goals.",
+          "distance": 0.386
+        },
+        {
+          "number": "PAR-25-024",
+          "title": "Development of Biomarkers or Composite Biomarkers for Neurological and Neuromuscular Disorders (R61/R33 - Clinical Trial Optional)",
+          "fit_score": 10,
+          "eligible": "yes",
+          "fit_reason": "The researcher's work on identifying diagnostic and progression biomarkers for X-linked myopathy with excessive autophagy using patient cells and animal models directly aligns with the funding call's focus on biomarker discovery and preliminary human evaluation for neuromuscular disorders.",
+          "distance": 0.393
+        },
+        {
+          "number": "PAR-25-059",
+          "title": "Innovation Grants to Nurture Initial Translational Efforts (IGNITE): Assay Development and Neurotherapeutic Agent Identification (R61/R33 Clinical Trial Not Allowed)",
+          "fit_score": 9,
+          "eligible": "yes",
+          "fit_reason": "The researcher studies a rare neuromuscular disorder (XMEA) and focuses on identifying therapeutic targets and drug candidates, which aligns well with the FOA's goal of developing assays and screening for potential therapeutic agents for neuromuscular diseases.",
+          "distance": 0.389
+        },
+        {
+          "number": "PAR-25-122",
+          "title": "Pilot Projects Investigating Understudied Proteins Associated with Rare Diseases (R03 Clinical Trial Not Allowed)",
+          "fit_score": 8,
+          "eligible": "yes",
+          "fit_reason": "The funding call supports pilot projects characterizing understudied proteins linked to rare diseases, aligning closely with the researcher's focus on the molecular mechanisms and pathology of VMA21 in X-linked myopathy with excessive autophagy.",
+          "distance": 0.37
+        }
+      ],
+      "checked": [
+        {
+          "number": "PAR-25-024",
+          "fit_score": 10,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-TR-25-002",
+          "fit_score": 10,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-25-060",
+          "fit_score": 10,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-25-059",
+          "fit_score": 9,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-25-122",
+          "fit_score": 8,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-25-450",
+          "fit_score": 6,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-25-266",
+          "fit_score": 4,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-HD-28-004",
+          "fit_score": 4,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-25-327",
+          "fit_score": 3,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-TR-25-016",
+          "fit_score": 3,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-25-265",
+          "fit_score": 3,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-27-136",
+          "fit_score": 3,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-25-185",
+          "fit_score": 3,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-28-084",
+          "fit_score": 1,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-OD-27-003",
+          "fit_score": 0,
+          "eligible": "yes"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "lipoxygenase enzymology: no match",
+      "result": "fail",
+      "why": "highest score 5 (RFA-AI-28-031), must be below 5",
+      "precision_at_5": null,
+      "seconds": 11.5,
+      "profile": {
+        "summary": "This research focuses on the enzymology of human and bacterial lipoxygenases, investigating their catalytic mechanisms, kinetics, and substrate specificity. Through structural and biochemical characterization, the work aims to elucidate how these enzymes interact with and oxygenate lipid substrates. These insights advance fundamental understanding of non-heme iron metalloenzymes and their roles in physiology and bacterial pathogenesis.",
+        "keywords": [
+          "lipoxygenase",
+          "enzymology",
+          "enzyme kinetics",
+          "catalytic mechanism",
+          "substrate specificity",
+          "structural biology",
+          "lipid metabolism"
+        ]
+      },
+      "top5": [
+        {
+          "number": "PAR-25-447",
+          "title": "NHLBI TOPMed: Omics Phenotypes of Heart, Lung, and Blood Disorders (X01 - Clinical Trial Not Allowed)",
+          "fit_score": 1,
+          "eligible": "yes",
+          "fit_reason": "The call focuses on generating and analyzing large-scale human multi-omics and genetic data for heart, lung, blood, and sleep disorders, which does not match the researcher's focus on basic biochemistry, kinetics, and structural biology of lipoxygenase enzymes.",
+          "distance": 0.413
+        },
+        {
+          "number": "RFA-ES-27-009",
+          "title": "Mechanistic Toxicology of METALS: Metal Exposure, Transport, Action, Localization, and Susceptibility (RP1 Clinical Trial Not Allowed)",
+          "fit_score": 1,
+          "eligible": "unclear",
+          "fit_reason": "The call focuses on the mechanistic toxicology of environmental metal exposure, which does not align with the researcher's fundamental enzymology and structural biology of native non-heme iron lipoxygenases.",
+          "distance": 0.413
+        },
+        {
+          "number": "PAR-25-026",
+          "title": "NHLBI Early Phase Clinical Trials for Therapeutics and/or Diagnostics for HLBS Disorders (R61/R33 Clinical Trial Required)",
+          "fit_score": 0,
+          "eligible": "yes",
+          "fit_reason": "The funding call requires conducting Phase I clinical trials for HLBS therapeutics or diagnostics, whereas the researcher conducts fundamental biochemical and structural enzymology studies.",
+          "distance": 0.422
+        },
+        {
+          "number": "PAR-27-011",
+          "title": "Single-Site Investigator-Initiated Clinical Trials (R61/R33 Clinical Trial Required)",
+          "fit_score": 0,
+          "eligible": "yes",
+          "fit_reason": "The funding opportunity specifically supports investigator-initiated clinical trials, whereas the researcher conducts fundamental biochemical, structural, and enzymological laboratory research.",
+          "distance": 0.428
+        }
+      ],
+      "checked": [
+        {
+          "number": "RFA-AI-28-031",
+          "fit_score": 5,
+          "eligible": "no"
+        },
+        {
+          "number": "RFA-HL-26-017",
+          "fit_score": 3,
+          "eligible": "no"
+        },
+        {
+          "number": "RFA-HL-26-019",
+          "fit_score": 2,
+          "eligible": "no"
+        },
+        {
+          "number": "PAR-25-442",
+          "fit_score": 2,
+          "eligible": "no"
+        },
+        {
+          "number": "RFA-HL-26-018",
+          "fit_score": 2,
+          "eligible": "no"
+        },
+        {
+          "number": "RFA-HL-26-002",
+          "fit_score": 2,
+          "eligible": "no"
+        },
+        {
+          "number": "PAR-27-068",
+          "fit_score": 1,
+          "eligible": "no"
+        },
+        {
+          "number": "PAR-25-447",
+          "fit_score": 1,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-ES-27-009",
+          "fit_score": 1,
+          "eligible": "unclear"
+        },
+        {
+          "number": "RFA-HL-26-016",
+          "fit_score": 1,
+          "eligible": "no"
+        },
+        {
+          "number": "PAR-25-210",
+          "fit_score": 0,
+          "eligible": "no"
+        },
+        {
+          "number": "PAR-27-011",
+          "fit_score": 0,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-HL-26-020",
+          "fit_score": 0,
+          "eligible": "no"
+        },
+        {
+          "number": "PAR-25-025",
+          "fit_score": 0,
+          "eligible": "no"
+        },
+        {
+          "number": "PAR-25-026",
+          "fit_score": 0,
+          "eligible": "yes"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "vague: I study the brain",
+      "result": "fail",
+      "why": "highest score 10 (FOR-NS-25-004), must be below 9",
+      "precision_at_5": null,
+      "seconds": 13.4,
+      "profile": {
+        "summary": "This research focuses on fundamental aspects of brain structure, organization, and function across neural systems. The work encompasses core neurobiological processes, neural circuitry, and the physiological mechanisms underlying brain activity. This broad foundation in neuroscience supports investigation into baseline neural dynamics, neurodevelopment, and neurological health.",
+        "keywords": [
+          "neuroscience",
+          "neurobiology",
+          "neural circuitry",
+          "neurophysiology",
+          "neuroanatomy",
+          "brain function",
+          "cognitive neuroscience"
+        ]
+      },
+      "top5": [
+        {
+          "number": "FOR-NS-25-004",
+          "title": "Forecast for NIH Blueprint and BRAIN Initiative ACTION Potential Program (F99/K00 Clinical Trial Not Allowed)",
+          "fit_score": 10,
+          "eligible": "unclear",
+          "fit_reason": "The call's focus on neuroscience research within the NIH Blueprint and BRAIN Initiative aligns exceptionally well with the researcher's work on brain structure, neural circuitry, and fundamental neurobiological processes.",
+          "distance": 0.316
+        },
+        {
+          "number": "RFA-NS-28-005",
+          "title": "Limited Competition: BRAIN Initiative: Promoting Health for All Through BRAIN Technology Partnerships",
+          "fit_score": 8,
+          "eligible": "unclear",
+          "fit_reason": "The call focuses on adopting and integrating BRAIN Initiative neurotechnologies to advance neural research, which aligns well with the researcher's focus on neural circuitry and fundamental brain function.",
+          "distance": 0.314
+        },
+        {
+          "number": "RFA-DA-27-004",
+          "title": "BRAIN Initiative: Theories, Models and Methods for Analysis of Complex Data from the Brain (R01 Clinical Trial Not Allowed)",
+          "fit_score": 7,
+          "eligible": "yes",
+          "fit_reason": "The call focuses on developing computational models, theories, and analytical tools for neural circuits, which strongly aligns with the researcher's focus on neural circuitry and brain organization, though the researcher's profile does not explicitly emphasize computational tool development.",
+          "distance": 0.316
+        },
+        {
+          "number": "RFA-DA-28-014",
+          "title": "BRAIN Initiative: Brain Behavior Quantification and Synchronization – Transformative Research on Behavior at the Organismal Level (U01 Clinical Trial Not Allowed)",
+          "fit_score": 7,
+          "eligible": "yes",
+          "fit_reason": "The call requires integrating neural activity with complex, naturalistic behavioral quantification, which aligns moderately well with the researcher's focus on neural circuitry and physiological mechanisms, though their profile lacks an explicit behavioral component.",
+          "distance": 0.318
+        },
+        {
+          "number": "PAR-25-290",
+          "title": "Utilizing Invasive Recording and Stimulating Opportunities in Humans to Advance Neural Circuitry Understanding of Mental Health Disorders (R01 Clinical Trial Optional)",
+          "fit_score": 5,
+          "eligible": "yes",
+          "fit_reason": "While the researcher investigates neural circuitry and dynamics, the grant specifically requires invasive neural recording and stimulation in humans focused on mental health disorders, which is much more specialized than the researcher's broad neurobiology focus.",
+          "distance": 0.306
+        }
+      ],
+      "checked": [
+        {
+          "number": "FOR-NS-25-004",
+          "fit_score": 10,
+          "eligible": "unclear"
+        },
+        {
+          "number": "RFA-NS-27-002",
+          "fit_score": 9,
+          "eligible": "no"
+        },
+        {
+          "number": "RFA-NS-28-005",
+          "fit_score": 8,
+          "eligible": "unclear"
+        },
+        {
+          "number": "RFA-DA-27-004",
+          "fit_score": 7,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-DA-28-014",
+          "fit_score": 7,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-AT-27-002",
+          "fit_score": 5,
+          "eligible": "unclear"
+        },
+        {
+          "number": "PAR-25-290",
+          "fit_score": 5,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-NS-28-010",
+          "fit_score": 5,
+          "eligible": "no"
+        },
+        {
+          "number": "RFA-MH-26-170",
+          "fit_score": 5,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-DC-27-004",
+          "fit_score": 5,
+          "eligible": "no"
+        },
+        {
+          "number": "PAR-25-291",
+          "fit_score": 4,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-MH-28-110",
+          "fit_score": 4,
+          "eligible": "unclear"
+        },
+        {
+          "number": "RFA-MH-26-120",
+          "fit_score": 3,
+          "eligible": "no"
+        },
+        {
+          "number": "RFA-NS-27-001",
+          "fit_score": 3,
+          "eligible": "no"
+        },
+        {
+          "number": "RFA-DA-28-015",
+          "fit_score": 3,
+          "eligible": "yes"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "SCA1 single-cell",
+      "result": "to grade",
+      "why": "waiting for your grades",
+      "precision_at_5": null,
+      "seconds": 11.5,
+      "profile": {
+        "summary": "This research focuses on the molecular and cellular pathogenesis of spinocerebellar ataxia type 1 (SCA1), an inherited neurodegenerative disease caused by a CAG repeat expansion in ATXN1. Utilizing single-cell and single-nucleus RNA sequencing, the research characterizes cell type-specific transcriptional dynamics across disease progression in the cerebellum. Particular emphasis is placed on identifying pathological changes and vulnerabilities within Purkinje cells and glial cell populations.",
+        "keywords": [
+          "spinocerebellar ataxia type 1",
+          "atxn1",
+          "single-cell rna sequencing",
+          "single-nucleus rna sequencing",
+          "purkinje cells",
+          "glia",
+          "cerebellum",
+          "cag repeat expansion"
+        ]
+      },
+      "top5": [
+        {
+          "number": "PAR-25-059",
+          "title": "Innovation Grants to Nurture Initial Translational Efforts (IGNITE): Assay Development and Neurotherapeutic Agent Identification (R61/R33 Clinical Trial Not Allowed)",
+          "fit_score": 3,
+          "eligible": "yes",
+          "fit_reason": "While the researcher studies a relevant neurological disorder (SCA1), their work is focused on basic transcriptional pathogenesis rather than the translational assay development and therapeutic screening required by this grant.",
+          "distance": 0.362
+        },
+        {
+          "number": "RFA-MH-26-170",
+          "title": "BRAIN Initiative: Development and Validation of Novel Tools to Probe Cell-Specific and Circuit-Specific Processes in the Brain (R01 Clinical Trial Not Allowed)",
+          "fit_score": 3,
+          "eligible": "yes",
+          "fit_reason": "The funding call is strictly focused on developing and validating novel technological tools for cell- and circuit-specific analysis, whereas the researcher is focused on biological disease pathogenesis of SCA1 using existing sequencing technologies.",
+          "distance": 0.364
+        },
+        {
+          "number": "RFA-AG-26-023",
+          "title": "Illuminating AD/ADRD Genome to Enable Precision Genomic Medicine",
+          "fit_score": 3,
+          "eligible": "unclear",
+          "fit_reason": "While the researcher uses relevant single-cell transcriptomic methods in neurodegeneration, their work centers on spinocerebellar ataxia type 1 (SCA1) rather than Alzheimer's disease and related dementias (AD/ADRD), which is the required focus of this NIA initiative.",
+          "distance": 0.356
+        },
+        {
+          "number": "RFA-DA-28-015",
+          "title": "NIH Blueprint Initiative: Tools for Germline Gene Editing in the Nervous System (U01 Clinical Trial Not Allowed)",
+          "fit_score": 2,
+          "eligible": "yes",
+          "fit_reason": "The call focuses on developing and optimizing germline and somatic gene-editing tools and complex model systems (such as non-human primates and NAMs), whereas the researcher's focus is on disease pathogenesis and single-cell transcriptomics in SCA1.",
+          "distance": 0.358
+        },
+        {
+          "number": "RFA-DA-28-001",
+          "title": "Single Cell Opioid Responses in the Context of HIV (SCORCH) Program: Phase 2",
+          "fit_score": 2,
+          "eligible": "unclear",
+          "fit_reason": "While both involve single-cell genomics in the central nervous system, the funding opportunity is strictly dedicated to HIV and substance use disorders, which does not match the researcher's focus on spinocerebellar ataxia type 1 (SCA1).",
+          "distance": 0.334
+        }
+      ],
+      "checked": [
+        {
+          "number": "PAR-25-024",
+          "fit_score": 6,
+          "eligible": "no"
+        },
+        {
+          "number": "RFA-MH-26-170",
+          "fit_score": 3,
+          "eligible": "yes"
+        },
+        {
+          "number": "PAR-25-059",
+          "fit_score": 3,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-AG-26-023",
+          "fit_score": 3,
+          "eligible": "unclear"
+        },
+        {
+          "number": "PAR-27-136",
+          "fit_score": 2,
+          "eligible": "unclear"
+        },
+        {
+          "number": "RFA-DA-28-001",
+          "fit_score": 2,
+          "eligible": "unclear"
+        },
+        {
+          "number": "RFA-NS-26-034",
+          "fit_score": 2,
+          "eligible": "unclear"
+        },
+        {
+          "number": "PAR-25-327",
+          "fit_score": 2,
+          "eligible": "no"
+        },
+        {
+          "number": "RFA-DA-28-015",
+          "fit_score": 2,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-MH-27-125",
+          "fit_score": 1,
+          "eligible": "no"
+        },
+        {
+          "number": "RFA-NS-27-015",
+          "fit_score": 1,
+          "eligible": "yes"
+        },
+        {
+          "number": "RFA-NS-28-018",
+          "fit_score": 1,
+          "eligible": "unclear"
+        },
+        {
+          "number": "RFA-NS-26-013",
+          "fit_score": 1,
+          "eligible": "unclear"
+        },
+        {
+          "number": "RFA-MH-28-115",
+          "fit_score": 0,
+          "eligible": "unclear"
+        },
+        {
+          "number": "RFA-NS-28-010",
+          "fit_score": 0,
+          "eligible": "no"
+        }
+      ]
+    }
+  ]
+}

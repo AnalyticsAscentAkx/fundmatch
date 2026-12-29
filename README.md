@@ -54,7 +54,7 @@ Random baseline: 1.6%. Generic calls (e.g. parent R01/R03 announcements) have no
 evals/cloud_shell.sh run
 ```
 
-Keep the results file in `evals/results/` and compare a later run with `python -m evals.run --compare evals/results/OLDER.json`.
+It compares itself with the newest file in `evals/results/`. Keep each new results file there. The model is not perfectly steady: scores can move by a point between runs.
 For cases 1, 2, 3 and 5 only one right call is known, so their precision@5 is at most 0.2. To grade case 8, add the good call numbers as `"good": [...]` in `evals/golden.json`.
 
 ## Cost

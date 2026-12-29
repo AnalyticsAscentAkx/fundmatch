@@ -51,7 +51,10 @@ if [[ "$step" != run ]]; then
   files=("$cases")
 fi
 if [[ "$step" != pick ]]; then
-  "$venv/bin/python" -m evals.run --cases "$cases" --out "$out"
+  options=(--cases "$cases" --out "$out")
+  last="$(ls evals/results/*.json 2>/dev/null | tail -1 || true)"  # the names start with the date
+  if [[ -n "$last" ]]; then options+=(--compare "$last"); fi
+  "$venv/bin/python" -m evals.run "${options[@]}"
   files+=("$(ls -t "$out"/20*.json | head -1)")
 fi
 echo "Click Download for each file: ${files[*]}"
