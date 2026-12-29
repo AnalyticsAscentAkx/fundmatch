@@ -1,6 +1,7 @@
 """The FundMatch agent: researcher description -> top 5 NIH calls with fit and eligibility proof.
 
 LangGraph flow:  profile -> retrieve -> (check x N, in parallel) -> rank
+A text that is too vague stops after profile: the researcher is asked for more detail instead.
 Run it in one go with find_matches(), or step by step with stream_matches().
 """
 import asyncio
@@ -21,10 +22,15 @@ from fundmatch.search import make_search
 
 DEFAULT_ORGANISATION = "Charite Berlin, Germany (non-US)"
 MAX_TEXT = 5000  # characters of the researcher's text that are used
+NEED_DETAIL = ("Please tell us a bit more. Add your specific topic, for example a disease, a molecule, "
+               "a cell type or a method, so we can find calls that really fit.")
 
 
 # ---------- structured outputs (the forms Gemini must fill in) ----------
 class Profile(BaseModel):
+    specific: bool = Field(description="True if the researcher's own text names at least one concrete topic, such as a "
+                                       "disease, molecule, organism, cell type, technology or method. False if it only "
+                                       "names a broad field or organ, e.g. 'I do cancer research'")
     summary: str = Field(description="2-3 sentences describing the research, in plain scientific English")
     keywords: list[str] = Field(description="5-10 specific technical terms, lowercase, e.g. 'metastasis'")
 
@@ -49,7 +55,9 @@ async def profile(state: State) -> dict:
     with log_step("profile"):
         p = await make_llm().fill_form(
             Profile,
-            "Summarise this researcher's scientific focus for matching to funding calls.\n\n" + state["researcher"])
+            "Summarise this researcher's scientific focus for matching to funding calls. "
+            "Use only what the text says; do not add topics, methods or diseases it does not mention.\n\n"
+            + state["researcher"])
     return {"profile": p.model_dump()}
 
 
@@ -62,6 +70,11 @@ async def retrieve(state: State) -> dict:
     with log_step("retrieve"):
         calls = await asyncio.to_thread(make_search().search, p["summary"], settings.top_k, p["keywords"])
     return {"candidates": calls}
+
+
+def enough_detail(state: State) -> str:
+    """Without a concrete topic every score would be a guess, so stop here."""
+    return "retrieve" if state["profile"]["specific"] else END
 
 
 def fan_out(state: State) -> list[Send] | str:
@@ -120,7 +133,7 @@ graph.add_node("retrieve", retrieve)
 graph.add_node("check", check)
 graph.add_node("rank", rank)
 graph.add_edge(START, "profile")
-graph.add_edge("profile", "retrieve")
+graph.add_conditional_edges("profile", enough_detail, ["retrieve", END])
 graph.add_conditional_edges("retrieve", fan_out, ["check", "rank"])
 graph.add_edge("check", "rank")
 graph.add_edge("rank", END)
@@ -136,10 +149,11 @@ def dropped_calls(checks: list[dict]) -> list[str]:
 
 
 async def find_matches(researcher: str, organisation: str = DEFAULT_ORGANISATION) -> dict:
-    """Run the whole agent and return one answer at the end."""
+    """Run the whole agent and return one answer at the end. No calls are checked if the text is too vague."""
     result = await app.ainvoke(_inputs(researcher, organisation))
-    return {"profile": result["profile"], "top5": result["top"],
-            "checked": len(result["checks"]), "dropped_not_eligible": dropped_calls(result["checks"])}
+    checks = result.get("checks", [])
+    return {"profile": result["profile"], "top5": result.get("top", []),
+            "checked": len(checks), "dropped_not_eligible": dropped_calls(checks)}
 
 
 async def stream_matches(researcher: str,
@@ -151,6 +165,9 @@ async def stream_matches(researcher: str,
         for step, output in update.items():
             if step == "profile":
                 yield "profile", output["profile"]
+                if not output["profile"]["specific"]:
+                    yield "need_detail", {"message": NEED_DETAIL}
+                    return
             elif step == "retrieve":
                 total = len(output["candidates"])
                 yield "found", {"count": total}

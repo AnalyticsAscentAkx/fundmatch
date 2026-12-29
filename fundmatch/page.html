@@ -146,6 +146,11 @@ const show = {
     $("status").textContent = `Done. ${d.checked} calls checked` +
       (dropped ? `, ${dropped} left out because you may not apply.` : ".");
   },
+  need_detail(d) {
+    $("status").textContent = d.message;
+    $("bar").hidden = true;
+    $("researcher").focus();
+  },
   error(d) { $("status").textContent = d.message; },
 };
 
@@ -168,7 +173,7 @@ async function readEvents(response) {
     buffer = blocks.pop();
     for (const block of blocks) last = handle(block) || last;
   }
-  if (last !== "done" && last !== "error") throw new Error("The connection closed early. Please try again.");
+  if (!["done", "need_detail", "error"].includes(last)) throw new Error("The connection closed early. Please try again.");
 }
 
 function reset() {
@@ -177,6 +182,7 @@ function reset() {
   $("cards").replaceChildren();
   $("profile").hidden = $("results").hidden = true;
   $("progress").hidden = false;
+  $("bar").hidden = false;
   $("bar").value = 0;
   $("bar").max = 1;
   $("status").textContent = "Reading your research...";

@@ -59,7 +59,8 @@ def _long_words(text: str) -> list[str]:
 
 def _profile_answer(prompt: str) -> dict:
     text = prompt.split("\n\n", 1)[-1]
-    return {"summary": text[:300], "keywords": _long_words(text)[:10]}
+    words = _long_words(text)
+    return {"specific": len(words) > 1, "summary": text[:300], "keywords": words[:10]}
 
 
 def _score(shared: int, synopsis: str) -> int:

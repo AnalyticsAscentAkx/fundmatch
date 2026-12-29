@@ -1,6 +1,7 @@
 """Web API that shows the agent's progress live.
 
 POST /v1/match streams server-sent events: profile, found, progress and top5 (for every scored call), done.
+If the text is too vague, "need_detail" follows profile and ends the stream.
 If something breaks midway, the last event is "error".
 Try it without Google Cloud: SEARCH=fake LLM_BACKEND=fake uvicorn fundmatch.api:app --port 8000
 """

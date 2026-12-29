@@ -22,7 +22,7 @@ All on Google Cloud: Cloud Run functions, Cloud Scheduler, Cloud Storage, BigQue
 
 | Node | What it does | Tech |
 | --- | --- | --- |
-| profile | Turns the researcher's free text into a clean research summary | LangChain `ChatVertexAI`, structured output (Pydantic) |
+| profile | Turns the researcher's free text into a clean research summary; asks for more detail if the text is too vague | LangChain `ChatVertexAI`, structured output (Pydantic) |
 | retrieve | Hybrid search: vector similarity (`VECTOR_SEARCH`, cosine) + keyword boost, top 15 | BigQuery ML embeddings — the RAG retrieval step |
 | check (x15, in parallel) | Gemini scores scientific fit only; eligibility is a lookup in the precomputed `rules` table | LangGraph `Send` fan-out |
 | rank | Drops ineligible calls, sorts by fit, returns top 5 | Plain Python |
@@ -87,6 +87,7 @@ Then open http://localhost:8000. `POST /v1/match` takes `researcher`, optional `
 | `progress` (once per call) | `scored`, `total`, `call` (with its fit score) |
 | `top5` (after each score; the last one has `final: true`) | `calls`, `final` |
 | `done` | `checked`, `dropped_not_eligible` |
+| `need_detail` (after `profile`, instead of the rest, when the text is too vague) | `message` |
 | `error` (instead of the rest) | `message` |
 
 A `: heartbeat` comment every 3 seconds keeps the connection open. Each step writes one JSON log line with `request_id`, `step`, `status` and `duration_ms`.

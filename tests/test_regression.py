@@ -52,7 +52,7 @@ class FakeLLM:
     async def fill_form(self, form: type[BaseModel], prompt: str) -> BaseModel:
         if form.__name__ == "Profile":
             text = prompt.split("\n\n", 1)[1]
-            return form(summary=text, keywords=sorted(topics_in(text)))
+            return form(specific=True, summary=text, keywords=sorted(topics_in(text)))
         researcher, call = prompt.split("Funding call:")
         shared = topics_in(researcher) & topics_in(call)
         return form(fit_score=min(10, 4 * len(shared)), fit_reason="shared topics")

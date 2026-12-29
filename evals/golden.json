@@ -82,6 +82,7 @@
     "organisation": "Charite Berlin, Germany (non-US)",
     "expect": "scores_below",
     "below": 9,
+    "vague": true,
     "researcher": "I study the brain"
   },
   {

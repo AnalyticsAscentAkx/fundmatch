@@ -95,6 +95,14 @@ def test_nothing_found_still_ends_with_an_empty_top5(monkeypatch: pytest.MonkeyP
     assert events[2][1] == {"calls": [], "final": True}
 
 
+def test_vague_text_is_asked_for_detail_and_nothing_is_scored():
+    events, _ = match({"researcher": "I study the brain"})
+    assert [name for name, _ in events] == ["profile", "need_detail"]
+    assert "specific topic" in events[1][1]["message"]
+    answer = asyncio.run(agent.find_matches("I study the brain"))
+    assert (answer["top5"], answer["checked"]) == ([], 0)
+
+
 def test_a_failure_ends_with_an_error_event_without_details(monkeypatch: pytest.MonkeyPatch):
     def broken_search() -> None:
         raise RuntimeError("secret detail")

@@ -86,7 +86,7 @@ def build_cases(projects: list[dict], calls: dict[str, dict], today: date) -> li
         {"id": 6, "name": "lipoxygenase enzymology: no match", "organisation": GERMANY, "expect": "scores_below",
          "below": 5, "researcher": LIPOXYGENASE},
         {"id": 7, "name": "vague: I study the brain", "organisation": GERMANY, "expect": "scores_below",
-         "below": 9, "researcher": "I study the brain"},
+         "below": 9, "vague": True, "researcher": "I study the brain"},
         {"id": 8, "name": "SCA1 single-cell", "organisation": GERMANY, "expect": "grade", "researcher": SCA1},
     ]
 

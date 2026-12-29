@@ -43,6 +43,12 @@ def test_scores_below_looks_at_all_checked_calls() -> None:
     assert score_case(case, [_call("A", 4)], [])["result"] == "pass"
 
 
+def test_asking_for_detail_is_right_only_for_a_vague_case() -> None:
+    case = {"expect": "scores_below", "below": 5}
+    assert score_case(case, [], [], asked_for_detail=True)["result"] == "fail"
+    assert score_case(case | {"vague": True}, [], [], asked_for_detail=True)["result"] == "pass"
+
+
 def test_my_grades_give_precision() -> None:
     top = [_call(n, 8) for n in "ABCDE"]
     assert score_case({"expect": "grade"}, top, top)["result"] == "to grade"

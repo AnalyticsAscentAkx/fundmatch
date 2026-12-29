@@ -40,8 +40,14 @@ def _expect_scores_below(case: dict, checks: list[dict], top: list[dict]) -> tup
 EXPECTATIONS = {"top5": _expect_top5, "eligible": _expect_eligible, "scores_below": _expect_scores_below}
 
 
-def score_case(case: dict, checks: list[dict], top: list[dict]) -> dict:
-    """Result of one case. A case with expect "grade" is judged by a person: list the good calls in "good"."""
+def score_case(case: dict, checks: list[dict], top: list[dict], asked_for_detail: bool = False) -> dict:
+    """Result of one case. A case with expect "grade" is judged by a person: list the good calls in "good".
+
+    Asking for more detail is right only for a case marked "vague"; for any other case it is a fail.
+    """
+    if asked_for_detail:
+        return {"result": "pass" if case.get("vague") else "fail", "why": "asked the researcher for more detail",
+                "precision_at_5": None if case.get("vague") else 0.0}
     if case["expect"] == "grade":
         good = case.get("good")
         if good is None:
