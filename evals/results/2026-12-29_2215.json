@@ -981,9 +981,9 @@
     {
       "id": 8,
       "name": "SCA1 single-cell",
-      "result": "to grade",
-      "why": "waiting for your grades",
-      "precision_at_5": null,
+      "result": "graded",
+      "why": "1 calls marked good",
+      "precision_at_5": 0.2,
       "seconds": 11.5,
       "profile": {
         "summary": "This research focuses on the molecular and cellular pathogenesis of spinocerebellar ataxia type 1 (SCA1), an inherited neurodegenerative disease caused by a CAG repeat expansion in ATXN1. Utilizing single-cell and single-nucleus RNA sequencing, the research characterizes cell type-specific transcriptional dynamics across disease progression in the cerebellum. Particular emphasis is placed on identifying pathological changes and vulnerabilities within Purkinje cells and glial cell populations.",
@@ -1116,7 +1116,8 @@
           "fit_score": 0,
           "eligible": "no"
         }
-      ]
+      ],
+      "graded_by": "Claude, from the call texts (2026-12-29); not yet confirmed by the researcher"
     }
   ]
 }
