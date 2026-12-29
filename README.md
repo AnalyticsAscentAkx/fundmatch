@@ -46,6 +46,17 @@ Ground truth: 398 real NIH-funded projects (NIH RePORTER) linked to 157 of the o
 
 Random baseline: 1.6%. Generic calls (e.g. parent R01/R03 announcements) have no specific topic and are the known weak spot.
 
+### Golden cases
+
+`evals/` runs 8 fixed cases through the real agent: pass or fail per case, plus precision@5. In Cloud Shell:
+
+```
+evals/cloud_shell.sh run
+```
+
+Keep the results file in `evals/results/` and compare a later run with `python -m evals.run --compare evals/results/OLDER.json`.
+For cases 1, 2, 3 and 5 only one right call is known, so their precision@5 is at most 0.2. To grade case 8, add the good call numbers as `"good": [...]` in `evals/golden.json`.
+
 ## Cost
 
 A few cents per search (Gemini on Vertex AI). The full build stayed under €10.
