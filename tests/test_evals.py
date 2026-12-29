@@ -1,6 +1,7 @@
 """The evals themselves: picking cases, scoring and comparing, without network."""
 import asyncio
 import json
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -52,22 +53,24 @@ def _project(appl_id: int, number: str) -> dict:
     return {"appl_id": appl_id, "opportunity_number": number, "project_title": "t", "abstract_text": "x" * 600}
 
 
-CALLS = {"A": {"title": "Topic A (R01)", "foreign_orgs_allowed": True},
-         "B": {"title": "Topic B (R21)", "foreign_orgs_allowed": True},
-         "P": {"title": "NIH Research Project Grant (Parent R01)", "foreign_orgs_allowed": True},
-         "U": {"title": "Topic U (R01)", "foreign_orgs_allowed": False},
-         "N": {"title": "Topic N (R01)", "foreign_orgs_allowed": None}}
+CALLS = {"A": {"close_date": "01/07/2028", "title": "Topic A (R01)", "foreign_orgs_allowed": True},
+         "B": {"close_date": "01/07/2028", "title": "Topic B (R21)", "foreign_orgs_allowed": True},
+         "P": {"close_date": "01/07/2028", "title": "NIH Research Project Grant (Parent R01)", "foreign_orgs_allowed": True},
+         "U": {"close_date": "01/07/2028", "title": "Topic U (R01)", "foreign_orgs_allowed": False},
+         "N": {"close_date": "01/07/2028", "title": "Topic N (R01)", "foreign_orgs_allowed": None},
+         "S": {"close_date": "01/07/2027", "title": "Closes soon", "foreign_orgs_allowed": True}}
+TODAY = date(2026, 12, 29)
 
 
 def test_cases_follow_the_rules_whatever_the_order_of_the_data() -> None:
-    projects = [_project(i, number) for i, number in enumerate("AABBPPUUNN" + "Z")]  # Z is not an open call
-    cases = {c["id"]: c for c in build_cases(projects, CALLS)}
+    projects = [_project(i, number) for i, number in enumerate("SAABBPPUUNN" + "Z")]  # S closes too soon, Z is not an open call
+    cases = {c["id"]: c for c in build_cases(projects, CALLS, TODAY)}
     assert {cases[1]["call"], cases[2]["call"]} == {"A", "B"}
     assert (cases[3]["call"], cases[4]["call"], cases[5]["call"]) == ("P", "U", "U")
     assert cases[4]["researcher"] == cases[5]["researcher"]
     assert not is_us(cases[4]["organisation"])
     assert is_us(cases[5]["organisation"])
-    assert build_cases(projects[::-1], CALLS) == list(cases.values())
+    assert build_cases(projects[::-1], CALLS, TODAY) == list(cases.values())
 
 
 @pytest.mark.usefixtures("fake_mode")

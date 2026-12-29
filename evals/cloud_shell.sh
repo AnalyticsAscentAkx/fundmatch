@@ -2,11 +2,12 @@
 # Run the evals in Google Cloud Shell, with production's model and search settings.
 #   evals/cloud_shell.sh pick   choose the cases (no model requests)
 #   evals/cloud_shell.sh run    run the cases in evals/golden.json (costs a few cents per case)
+#   evals/cloud_shell.sh first  pick, then run those cases
 # Only reads from the project. Files go to ~/fundmatch-evals.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 step="${1:-}"
-[[ "$step" == pick || "$step" == run ]] || { echo "Usage: $0 pick|run" >&2; exit 1; }
+[[ "$step" =~ ^(pick|run|first)$ ]] || { echo "Usage: $0 pick|run|first" >&2; exit 1; }
 out="$HOME/fundmatch-evals"
 venv="${EVAL_VENV:-/tmp/fundmatch-venv}"
 mkdir -p "$out"
@@ -24,6 +25,7 @@ for e in json.load(sys.stdin)["spec"]["template"]["spec"]["containers"][0].get("
         print("export", e["name"] + "=" + shlex.quote(e["value"]))
 ' <<< "$service")"
 unset service
+files=()
 eval "$settings"
 export MIN_FIT=0  # always list 5 calls, also weak ones; the cases check the scores themselves
 APP_VERSION="$(git rev-parse HEAD)"
@@ -36,7 +38,8 @@ if [[ ! -f "$venv/ready" ]]; then
   touch "$venv/ready"
 fi
 
-if [[ "$step" == pick ]]; then
+cases="evals/golden.json"
+if [[ "$step" != run ]]; then
   projects=""
   for bucket in $(gcloud storage ls); do
     if gcloud storage ls "${bucket}eval/projects.ndjson" >/dev/null 2>&1; then projects="${bucket}eval/projects.ndjson"; fi
@@ -44,10 +47,12 @@ if [[ "$step" == pick ]]; then
   [[ -n "$projects" ]] || { echo "No eval/projects.ndjson found in this project's buckets." >&2; exit 1; }
   gcloud storage cp "$projects" "$out/projects.ndjson" --quiet
   "$venv/bin/python" -m evals.pick_cases "$out/projects.ndjson" "$out/golden.json"
-  file="$out/golden.json"
-else
-  "$venv/bin/python" -m evals.run --out "$out"
-  file="$(ls -t "$out"/20*.json | head -1)"
+  cases="$out/golden.json"
+  files=("$cases")
 fi
-echo "Click Download in the window that opens."
-if command -v cloudshell >/dev/null; then cloudshell download "$file"; else echo "File: $file"; fi
+if [[ "$step" != pick ]]; then
+  "$venv/bin/python" -m evals.run --cases "$cases" --out "$out"
+  files+=("$(ls -t "$out"/20*.json | head -1)")
+fi
+echo "Click Download for each file: ${files[*]}"
+if command -v cloudshell >/dev/null; then for file in "${files[@]}"; do cloudshell download "$file"; done; fi

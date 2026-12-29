@@ -9,11 +9,13 @@ import hashlib
 import json
 import re
 import sys
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 GERMANY = "Charite Berlin, Germany (non-US)"
 USA = "University of Minnesota, USA"
 MIN_ABSTRACT = 500  # characters; shorter ones say too little about the science
+MIN_DAYS_OPEN = 180  # a closed call leaves the database, and then its case can never pass again
 
 LIPOXYGENASE = ("I study the enzymology of human and bacterial lipoxygenases: their catalytic mechanism, "
                 "substrate specificity, kinetics and structure.")
@@ -34,8 +36,18 @@ def _is_parent_r01(call: dict) -> bool:
     return _is_parent(call) and "R01" in call["title"]
 
 
-def choose(projects: list[dict], calls: dict[str, dict]) -> dict[int, dict]:
-    """Case number -> project, for cases 1-4. calls: number -> title and foreign_orgs_allowed."""
+def _stays_open(call: dict, today: date) -> bool:
+    closes = call["close_date"]
+    if not closes:
+        return False  # unknown, so do not count on it
+    if isinstance(closes, str):
+        closes = datetime.strptime(closes, "%m/%d/%Y" if "/" in closes else "%Y-%m-%d").date()
+    return closes >= today + timedelta(days=MIN_DAYS_OPEN)
+
+
+def choose(projects: list[dict], calls: dict[str, dict], today: date) -> dict[int, dict]:
+    """Case number -> project, for cases 1-4. calls: number -> title, close_date and foreign_orgs_allowed."""
+    calls = {number: call for number, call in calls.items() if _stays_open(call, today)}
     usable = [p for p in _shuffled(projects)
               if p["opportunity_number"] in calls and len(p["abstract_text"]) >= MIN_ABSTRACT]
 
@@ -55,14 +67,14 @@ def choose(projects: list[dict], calls: dict[str, dict]) -> dict[int, dict]:
             4: first(lambda c: not _is_parent(c) and c["foreign_orgs_allowed"] is False)}
 
 
-def build_cases(projects: list[dict], calls: dict[str, dict]) -> list[dict]:
-    chosen = choose(projects, calls)
+def build_cases(projects: list[dict], calls: dict[str, dict], today: date) -> list[dict]:
+    chosen = choose(projects, calls, today)
 
     def funded(number: int, project: int, name: str, organisation: str, **expected: object) -> dict:
         p = chosen[project]
         call = calls[p["opportunity_number"]]
         return {"id": number, "name": name, "organisation": organisation, "call": p["opportunity_number"], **expected,
-                "call_title": call["title"], "call_quote": call.get("quote"), "project": p["appl_id"],
+                "call_title": call["title"], "call_closes": str(call["close_date"]), "call_quote": call.get("quote"), "project": p["appl_id"],
                 "project_title": p["project_title"], "researcher": p["abstract_text"]}
 
     return [
@@ -84,7 +96,7 @@ def _open_calls() -> dict[str, dict]:
     from google.cloud import bigquery
 
     from fundmatch.config import settings
-    sql = f"""SELECT c.number, c.title, r.foreign_orgs_allowed, r.quote
+    sql = f"""SELECT c.number, c.title, c.close_date, r.foreign_orgs_allowed, r.quote
               FROM `{settings.dataset}.calls` c
               LEFT JOIN `{settings.dataset}.rules` r ON CAST(r.id AS STRING) = CAST(c.id AS STRING)"""
     return {row["number"]: dict(row) for row in bigquery.Client(project=settings.project).query(sql).result()}
@@ -94,7 +106,7 @@ def main() -> None:
     source, target = map(Path, sys.argv[1:3])
     projects = [json.loads(line) for line in source.read_text(encoding="utf-8").splitlines() if line.strip()]
     calls = _open_calls()
-    cases = build_cases(projects, calls)
+    cases = build_cases(projects, calls, date.today())
     target.write_text(json.dumps(cases, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{len(projects)} projects, {len(calls)} open calls")
     for case in cases:

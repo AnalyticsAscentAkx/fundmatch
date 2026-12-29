@@ -1,6 +1,6 @@
 """Run the golden cases through the real agent and write a results file.
 
-  python -m evals.run [--out FOLDER] [--compare evals/results/OLDER.json]
+  python -m evals.run [--cases FILE] [--out FOLDER] [--compare evals/results/OLDER.json]
 
 Uses the same settings as the app (PROJECT, GEMINI_MODEL, ...); evals/cloud_shell.sh fills them in.
 Every run asks the model again: about 16 model requests per case.
@@ -63,10 +63,11 @@ def compare(new: list[dict], old_file: Path) -> list[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--cases", type=Path, default=HERE / "golden.json")
     parser.add_argument("--out", type=Path, default=HERE / "results")
     parser.add_argument("--compare", type=Path)
     args = parser.parse_args()
-    cases = json.loads((HERE / "golden.json").read_text(encoding="utf-8"))
+    cases = json.loads(args.cases.read_text(encoding="utf-8"))
     results = asyncio.run(run_all(cases))
     day = datetime.now(UTC).strftime("%Y-%m-%d_%H%M")
     report = {"date": day, "commit": os.environ.get("APP_VERSION"), "backend": settings.llm_backend,
