@@ -19,6 +19,7 @@ Nightly jobs download calls and extract eligibility rules; the agent searches an
 - `functions/extract/` - nightly: a model reads the eligibility rules of new calls
 - `functions/agent/` - the first version of the demo, as a function; replaced by `api.py` once the pipeline deploys
 - `scripts/` - deploy, health check and one-time Google Cloud setup, used by `.github/workflows/tests.yml`
+- `evals/` - 8 golden cases for answer quality, with the real model (costs money; run only when asked)
 - `tests/` - pytest tests, no network
 - `sql/nightly_refresh.sql` - nightly: load into BigQuery and embed new calls
 

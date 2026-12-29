@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1,
+    "name": "funded abstract A, Germany",
+    "organisation": "Charite Berlin, Germany (non-US)",
+    "call": "PAR-24-293",
+    "expect": "top5",
+    "min_score": 5,
+    "call_title": "Blueprint Neurotherapeutics Network (BPN): Biologic-based Drug Discovery and Development for Disorders of the Nervous System (UG3/UH3 Clinical Trial Optional)",
+    "call_closes": "2027-08-18",
+    "call_quote": "Other Eligible Applicants include the following:\n Alaska Native and Native Hawaiian Serving Institutions; Asian American Native American Pacific Islander Serving Institutions (AANAPISISs); Eligible Agencies of the Federal Government; Faith-based or Community-based Organizations; Hispanic-serving Institutions; Historically Black Colleges and Universities (HBCUs); Indian/Native American Tribal Governments (Other than Federally Recognized); Non-domestic (non-U.S.) Entities (Foreign Organizations); Regional Organizations; Tribally Controlled Colleges and Universities (TCCUs) ; U.S. Territory or Possession.",
+    "project": "11372655",
+    "project_title": "Advancing HD Therapeutics",
+    "researcher": "Project Summary Abstract Huntington’s disease (HD) is an inherited autosomal dominant neurodegenerative disease. Despite its straightforward genetic basis, HD has a complex pathogenesis. No FDA approved treatment exists. It is now recognized that multiple processes interact to shorten neuronal survival in the neostriatum, and eventually throughout the brain. Three processes contribute to HD: the inheritance of more than 35 CAG trinucleotide CAG repeats in the huntingtin gene, somatic expansion of these inherited repeats over time to yield overt 180 CAG repeats in series, and aberrant splicing of the mutant huntingtin gene to create a shortened, exon 1 generated protein that is thought to have high pathogenicity. This proposal will employ an innovative application of RNA interference by using multiple simultaneously delivered siRNAs, in a single scaffold, to block all three processes of HD and demonstrate safety and effectiveness. The small interfering RNAs have a new structure that will be optimized in the UG3 format and then organized to apply to the FDA for eventual treatment of HD patients in the UH3. Preliminary data demonstrate silencing of full-length mutant huntingtin to substantially reduce the protein in the brain, including the neostriatum; the mismatch repair protein MSH3, to stop the somatic expansion of CAG repeats in the huntingtin protein; and mHTT1a, the putative toxic huntingtin exon 1 protein of mutant huntingtin, under the regulation of polyA in intron 1. We show that silencing these proteins improves the molecular signature found in HD model mice. The three siRNAs are delivered in a novel trivalent siRNA, with long-term RNAi bioactivity over at least three months and the potential to stop the HD pathogenic process. The trivalent distributes throughout the brain, including deep brain structures such as the neostriatum (so far, mice and sheep). We show CMC (chemistry, manufacturing, controls) synthesis of the novel trivalent siRNA and present safety data assuring its go-no-go quality. We will test the trivalent siRNA in HD model mice and minipig in the UG3 (recommended by the FDA), and in non-human primate in the UH3. The goal is to present an IND to the FDA for the treatment of HD."
+  },
+  {
+    "id": 2,
+    "name": "funded abstract B, Germany",
+    "organisation": "Charite Berlin, Germany (non-US)",
+    "call": "PAR-25-184",
+    "expect": "top5",
+    "min_score": 5,
+    "call_title": "Early Stage Testing of Pharmacologic or Neuromodulatory Device-based Interventions for the Treatment of Mental Disorders (R61/R33 Clinical Trial Required)",
+    "call_closes": "2027-10-15",
+    "call_quote": "Other Eligible Applicants include the following:\n Alaska Native and Native Hawaiian Serving Institutions; Asian American Native American Pacific Islander Serving Institutions (AANAPISISs); Eligible Agencies of the Federal Government; Faith-based or Community-based Organizations; Hispanic-serving Institutions; Historically Black Colleges and Universities (HBCUs); Indian/Native American Tribal Governments (Other than Federally Recognized); Non-domestic (non-U.S.) Entities (Foreign Organizations); Regional Organizations; Tribally Controlled Colleges and Universities (TCCUs) ; U.S. Territory or Possession.",
+    "project": "11283581",
+    "project_title": "Engaging the amygdala with brain stimulation for PTSD",
+    "researcher": "ABSTRACT The amygdala has been well characterized in cross-species studies of fear learning and fear expression as well as specifically in human neuroimaging-based abnormalities found in posttraumatic stress disorder (PTSD). Though there are published studies using transcranial magnetic stimulation (TMS) to treat PTSD, mechanistic interrogation and modulation of the amygdala has been hampered by a lack of evidence for the ability of TMS to specifically engage and modulate the amygdala. With the application of interleaved TMS/fMRI, it is possible to capture brain responses caused by TMS to any brain surface site. Using resting fMRI connectivity to guide TMS targeting, we seek to establish that the amygdala can be engaged with TMS applied to part of the cortex functionally connected to it (R61, Aim 1). Though we have established amygdala engagement using these tools in two prior published studies in healthy volunteers, we have not yet demonstrated this effect in PTSD patients. We further seek to establish that applying a repetitive TMS (rTMS) treatment through this circuit (daily treatment over 6 weeks) will affect the amygdala evoked brain response (TMS/fMRI; R61 Aim 2a) and/or facilitate fear extinction retention (R61 Aim 2b). Upon establishing these successful benchmarks, the R33 phase will demonstrate that the amygdala evoked response at baseline predicts PTSD symptom improvement when treatment delivered to this same circuit (R33, Aim1). To cement the relationship between modulation of the cortico-amygdala circuit with treatment and PTSD improvement, we hypothesize an association between brain changes and clinical changes (R33, Aim 2a) as well as between fear psychophysiological changes and clinical changes (R33, Aim 2b). We hypothesize that the R33 clinical associations with neural or physiological responses will be established for active but not for sham rTMS. Together, this research will elucidate basic mechanisms of rTMS treatment that will accelerate brain circuit targeted neurotherapeutics."
+  },
+  {
+    "id": 3,
+    "name": "broad parent R01, Germany",
+    "organisation": "Charite Berlin, Germany (non-US)",
+    "call": "PA-25-305",
+    "expect": "top5",
+    "call_title": "NIH Research Project Grant (Parent R01 Clinical Trial Required)",
+    "call_closes": "2028-01-07",
+    "call_quote": "Other Eligible Applicants include the following: Alaska Native and Native Hawaiian Serving Institutions; Asian American Native American Pacific Islander Serving Institutions (AANAPISISs); Eligible Agencies of the Federal Government; Faith-based or Community-based Organizations; Hispanic-serving Institutions; Historically Black Colleges and Universities (HBCUs); Indian/Native American Tribal Governments (Other than Federally Recognized); Non-domestic (non-U.S.) Entities (Foreign Organizations); Regional Organizations; Tribally Controlled Colleges and Universities (TCCUs) ; U.S. Territory or Possession.",
+    "project": "11297506",
+    "project_title": "Addressing Food Access and Physcial Activity to Improve Diabetes Prevention Outcomes Among Underserved African Americans",
+    "researcher": "PROJECT SUMMARY/ABSTRACT Diabetes is one of the most pressing public health challenges in the U.S., with over 98 million adults – more than one in three – already living with pre-diabetes mellitus (pre-DM), placing them at heightened risk for type 2 diabetes and its severe complications. African Americans (AA) face a disproportionate burden, with DM rates nearly twice that of Whites (13% vs. 7.5%), obesity prevalence exceeding 60% and lower rates of fruit/vegetable intake and physical activity (PA). A critical component of national efforts to curb the diabetes epidemic is the Diabetes Prevention Program (DPP), a lifestyle intervention proven to reduce or delay DM onset by 58 to 71% through structured diet changes, increased exercise, and modest weight loss (5-7%) in a rigorously evaluated national trial. Despite the proven efficacy of the DPP, AA experience only half the weight loss of White participants – highlighting a critical gap in effectiveness that must be addressed. Our enhanced DPP model builds upon our promising pilot studies by integrating culturally tailored healthy food delivery, on- site physical activity, and linkages to existing food and PA community resources to extend support beyond class and the duration of this study. These enhancements are designed to overcome social determinants that impede clinically meaningful weight loss among underserved AA populations. To assess the impact of this enhanced model, we propose a cluster randomized controlled trial of 408 pre-DM AA participants recruited from churches in communities with the highest risks of DM. Participants will be assigned to either a standard, culturally tailored DPP (S-DPP) – which incorporates tailoring of language, culturally relevant foods, religiosity, and community norms and values – or a culturally tailored, enhanced DPP (E-DPP), which further addresses systematic barriers to food access, healthy eating, and physical activity over 12 months. We will: 1) examine the effects of E-DDP on percent weight loss (primary outcome) and secondary outcomes (food and nutrition insecurity, healthy eating, physical activity, DPP attendance, hbA1c, and blood pressure) at 6 and 12 months, 2) identify key mediators/moderators related to weight loss among AA participants at 6 and 12 months to determine modifiable facilitators and barriers, and 3) conduct a process evaluation to examine E-DPP acceptability, feasibility, and fidelity, cost-effectiveness, and the link between program delivery and outcomes to identify and improve essential intervention components. This study represents the first effort to integrate culturally tailored DPP adaptations with direct food and physical activity access supports, addressing systemic barriers in a way that could redefine national diabetes prevention efforts. By leveraging trusted church settings and addressing key barriers, this innovative model holds promise for national scalability and long-term sustainability. This approach has the potential to set a new standard for diabetes prevention in high-risk populations and inform future policy and practice at the national level."
+  },
+  {
+    "id": 4,
+    "name": "US-only call, Germany",
+    "organisation": "Charite Berlin, Germany (non-US)",
+    "call": "PAR-25-122",
+    "expect": "eligible",
+    "eligible": "no",
+    "call_title": "Pilot Projects Investigating Understudied Proteins Associated with Rare Diseases (R03 Clinical Trial Not Allowed)",
+    "call_closes": "2027-11-16",
+    "call_quote": "Non-domestic (non-U.S.) Entities (Foreign Organizations) are not eligible to apply.",
+    "project": "11265724",
+    "project_title": "Molecular and therapeutic correction of XMEA using novel zebrafish and mouse models",
+    "researcher": "PROJECT SUMMARY/ABSTRACT The objective of this proposal is to define the molecular mechanisms and identify new therapeutic strategies for of an understudied class of myopathies, specifically X-linked myopathy with excessive autophagy (XMEA). XMEA is characterized by elevated levels of autophagy due to disruptions in the autolysosome function. One MEA of interest is X-linked myopathy with excessive autophagy (XMEA), a rare autophagic vacuolar myopathy that characterized by progressive proximal muscle weakness, high levels of serum creatine kinase and accumulation of autophagic vacuoles. XMEA is caused by pathogenic mutations in the VMA21 gene in which N- terminal loss-of-function variants result in early death by 10 years and milder pathogenic VMA21 splicing variants result in a slower disease progression. Patients with VMA21 pathogenic mutations have a defective autophagy and an impaired ability to form the autophagosomes. VMA21 is a subunit of the V-ATPase protein pump and its disruption results in a failure to properly acidify the autolysosome resulting in the formation of vacuolar inclusions in XMEA. No extensive biomarker studies have been performed in the XMEA population resulting in a dearth of knowledge and the lack of suitable XMEA models is a significant barrier towards any effective treatment. We have generated a Vma21 knock-in (Vma21 KI) mouse model based on an RNA-splice mutation identified in a set of XMEA patients observed at our Children’s of Alabama muscular dystrophy clinic. Vma21 KI mice have a progressive muscle weakness, impaired muscle function, and have vacuolar inclusions that form as they age, which phenocopies the XMEA patient symptoms. In parallel, we generated vma21 mutant zebrafish that have a severe loss-of-function (LoF) pathology resulting in muscle paralysis, vacuolar inclusion bodies, and early lethality by 10 days post fertilization (dpf). An autophagy drug library screen of our vma21 mutant zebrafish identified edaravone, an FDA-approved autophagy and oxidative stress inhibitor for ALS, as the most corrective compound out of 29 leads for XMEA zebrafish pathologies. This proposal seeks to establish molecular and therapeutic biomarkers for XMEA based on our analysis of XMEA patient cells, and VMA21-defective zebrafish and mouse models, with an emphasis on the Vma21 KI mice. Proteomic evaluation of the muscles from Vma21 KI mice will allow us to identify VMA21-dependent factors that progress with XMEA disease status. We also seek to evaluate the therapeutic mechanism of action for edaravone in a 6 month treatment of our Vma21 KI mice. These studies seek to establish the XMEA/VMA21 disease processes while advancing a promising autophagy inhibitor compound to eventually treat these XMEA patients suffering from this devastating neuromuscular disorder."
+  },
+  {
+    "id": 5,
+    "name": "US-only call, USA",
+    "organisation": "University of Minnesota, USA",
+    "call": "PAR-25-122",
+    "expect": "eligible",
+    "eligible": "yes",
+    "call_title": "Pilot Projects Investigating Understudied Proteins Associated with Rare Diseases (R03 Clinical Trial Not Allowed)",
+    "call_closes": "2027-11-16",
+    "call_quote": "Non-domestic (non-U.S.) Entities (Foreign Organizations) are not eligible to apply.",
+    "project": "11265724",
+    "project_title": "Molecular and therapeutic correction of XMEA using novel zebrafish and mouse models",
+    "researcher": "PROJECT SUMMARY/ABSTRACT The objective of this proposal is to define the molecular mechanisms and identify new therapeutic strategies for of an understudied class of myopathies, specifically X-linked myopathy with excessive autophagy (XMEA). XMEA is characterized by elevated levels of autophagy due to disruptions in the autolysosome function. One MEA of interest is X-linked myopathy with excessive autophagy (XMEA), a rare autophagic vacuolar myopathy that characterized by progressive proximal muscle weakness, high levels of serum creatine kinase and accumulation of autophagic vacuoles. XMEA is caused by pathogenic mutations in the VMA21 gene in which N- terminal loss-of-function variants result in early death by 10 years and milder pathogenic VMA21 splicing variants result in a slower disease progression. Patients with VMA21 pathogenic mutations have a defective autophagy and an impaired ability to form the autophagosomes. VMA21 is a subunit of the V-ATPase protein pump and its disruption results in a failure to properly acidify the autolysosome resulting in the formation of vacuolar inclusions in XMEA. No extensive biomarker studies have been performed in the XMEA population resulting in a dearth of knowledge and the lack of suitable XMEA models is a significant barrier towards any effective treatment. We have generated a Vma21 knock-in (Vma21 KI) mouse model based on an RNA-splice mutation identified in a set of XMEA patients observed at our Children’s of Alabama muscular dystrophy clinic. Vma21 KI mice have a progressive muscle weakness, impaired muscle function, and have vacuolar inclusions that form as they age, which phenocopies the XMEA patient symptoms. In parallel, we generated vma21 mutant zebrafish that have a severe loss-of-function (LoF) pathology resulting in muscle paralysis, vacuolar inclusion bodies, and early lethality by 10 days post fertilization (dpf). An autophagy drug library screen of our vma21 mutant zebrafish identified edaravone, an FDA-approved autophagy and oxidative stress inhibitor for ALS, as the most corrective compound out of 29 leads for XMEA zebrafish pathologies. This proposal seeks to establish molecular and therapeutic biomarkers for XMEA based on our analysis of XMEA patient cells, and VMA21-defective zebrafish and mouse models, with an emphasis on the Vma21 KI mice. Proteomic evaluation of the muscles from Vma21 KI mice will allow us to identify VMA21-dependent factors that progress with XMEA disease status. We also seek to evaluate the therapeutic mechanism of action for edaravone in a 6 month treatment of our Vma21 KI mice. These studies seek to establish the XMEA/VMA21 disease processes while advancing a promising autophagy inhibitor compound to eventually treat these XMEA patients suffering from this devastating neuromuscular disorder."
+  },
+  {
+    "id": 6,
+    "name": "lipoxygenase enzymology: no match",
+    "organisation": "Charite Berlin, Germany (non-US)",
+    "expect": "scores_below",
+    "below": 5,
+    "researcher": "I study the enzymology of human and bacterial lipoxygenases: their catalytic mechanism, substrate specificity, kinetics and structure."
+  },
+  {
+    "id": 7,
+    "name": "vague: I study the brain",
+    "organisation": "Charite Berlin, Germany (non-US)",
+    "expect": "scores_below",
+    "below": 9,
+    "researcher": "I study the brain"
+  },
+  {
+    "id": 8,
+    "name": "SCA1 single-cell",
+    "organisation": "Charite Berlin, Germany (non-US)",
+    "expect": "grade",
+    "researcher": "I study spinocerebellar ataxia type 1 (SCA1), an inherited neurodegenerative disease caused by a CAG repeat expansion in ATXN1. I use single-cell and single-nucleus RNA sequencing to find out how cerebellar cell types, such as Purkinje cells and glia, change as the disease progresses.",
+    "good": [
+      "RFA-AG-26-023"
+    ],
+    "graded_by": "Claude, from the call texts (2026-12-29); not yet confirmed by the researcher"
+  }
+]
