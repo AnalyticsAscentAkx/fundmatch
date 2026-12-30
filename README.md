@@ -13,7 +13,7 @@ Live demo: https://fundmatch-agent-484132802693.europe-west4.run.app (access cod
 04:00  sql/nightly_refresh  load calls + rules into BigQuery, embed new calls (gemini-embedding-001)
 
        functions/agent      demo page + POST /match  (LangGraph agent)
-                            profile -> retrieve -> check x15 (parallel) -> rank -> top 5
+                            profile -> (too vague? ask once) -> retrieve -> check x15 (parallel) -> rank -> top 5
 ```
 
 All on Google Cloud: Cloud Run functions, Cloud Scheduler, Cloud Storage, BigQuery, Vertex AI (Gemini).
@@ -22,7 +22,8 @@ All on Google Cloud: Cloud Run functions, Cloud Scheduler, Cloud Storage, BigQue
 
 | Node | What it does | Tech |
 | --- | --- | --- |
-| profile | Turns the researcher's free text into a clean research summary | LangChain `ChatVertexAI`, structured output (Pydantic) |
+| profile | Turns the researcher's free text into a clean research summary, using only what they wrote | LangChain `ChatVertexAI`, structured output (Pydantic) |
+| ask (only if the text is too vague) | Pauses and asks one question; the answer goes back through profile. Still too vague: continues, results marked as weak | LangGraph `interrupt()` + `Command(resume)`, in-memory checkpointer, one `thread_id` per search |
 | retrieve | Hybrid search: vector similarity (`VECTOR_SEARCH`, cosine) + keyword boost, top 15 | BigQuery ML embeddings — the RAG retrieval step |
 | check (x15, in parallel) | Gemini scores scientific fit only; eligibility is a lookup in the precomputed `rules` table | LangGraph `Send` fan-out |
 | rank | Drops ineligible calls, sorts by fit, returns top 5 | Plain Python |
@@ -48,14 +49,14 @@ Random baseline: 1.6%. Generic calls (e.g. parent R01/R03 announcements) have no
 
 ### Golden cases
 
-`evals/` runs 8 fixed cases through the real agent: pass or fail per case, plus precision@5. In Cloud Shell:
+`evals/` runs 7 fixed cases through the real agent: pass or fail per case, plus precision@5. In Cloud Shell:
 
 ```
 evals/cloud_shell.sh run
 ```
 
 It compares itself with the newest file in `evals/results/`. Keep each new results file there. The model is not perfectly steady: scores can move by a point between runs.
-For cases 1, 2, 3 and 5 only one right call is known, so their precision@5 is at most 0.2. To grade case 8, add the good call numbers as `"good": [...]` in `evals/golden.json`.
+For cases 1, 2, 3 and 5 only one right call is known, so their precision@5 is at most 0.2. Case 7 ("I study the brain") passes if FundMatch asks a question instead of scoring.
 
 ## Cost
 
@@ -78,16 +79,19 @@ pip install -r requirements-api.txt
 SEARCH=fake LLM_BACKEND=fake MIN_FIT=0 uvicorn fundmatch.api:app --port 8000
 ```
 
-Then open http://localhost:8000. `POST /v1/match` takes `researcher`, optional `organisation` and `code`, and streams server-sent events:
+Then open http://localhost:8000. `POST /v1/match` takes `researcher`, optional `organisation` and `code` (plus `thread_id` and `answer` to answer a question), and streams server-sent events:
 
 | Event | Data |
 | --- | --- |
-| `profile` | `summary`, `keywords` |
+| `profile` | `specific`, `summary`, `keywords`, `question` |
+| `question` (after `profile`, ends the stream, when the text is too vague) | `question`, `thread_id` |
 | `found` | `count` |
 | `progress` (once per call) | `scored`, `total`, `call` (with its fit score) |
 | `top5` (after each score; the last one has `final: true`) | `calls`, `final` |
 | `done` | `checked`, `dropped_not_eligible` |
 | `error` (instead of the rest) | `message` |
+
+To answer a question, send the same request again with its `thread_id` and an `answer`. Paused searches are kept in the server's memory. If the answer reaches a server that does not know the search, it starts again with the text and the answer together, at no extra cost.
 
 A `: heartbeat` comment every 3 seconds keeps the connection open. Each step writes one JSON log line with `request_id`, `step`, `status` and `duration_ms`.
 

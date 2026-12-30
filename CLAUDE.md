@@ -9,7 +9,7 @@ Nightly jobs download calls and extract eligibility rules; the agent searches an
 - `fundmatch/` - shared package
   - `config.py` - all settings (environment variables)
   - `models.py` - `FundingCall` and the eligibility rule
-  - `agent.py` - the LangGraph agent (async): `find_matches()`, `stream_matches()`
+  - `agent.py` - the LangGraph agent (async): `find_matches()`, `stream_matches()`; asks one question if the text is too vague
   - `api.py`, `page.html` - FastAPI app that streams progress, and its page (packed by `Dockerfile`)
   - `search.py` - `CallSearch` interface, `BigQuerySearch`, `make_search()`
   - `llm.py` - `LLM` interface, Gemini and Claude, `make_llm()`
@@ -19,7 +19,7 @@ Nightly jobs download calls and extract eligibility rules; the agent searches an
 - `functions/extract/` - nightly: a model reads the eligibility rules of new calls
 - `functions/agent/` - the first version of the demo, as a function; replaced by `api.py` once the pipeline deploys
 - `scripts/` - deploy, health check and one-time Google Cloud setup, used by `.github/workflows/tests.yml`
-- `evals/` - 8 golden cases for answer quality, with the real model (costs money; run only when asked)
+- `evals/` - 7 golden cases for answer quality, with the real model (costs money; run only when asked)
 - `tests/` - pytest tests, no network
 - `sql/nightly_refresh.sql` - nightly: load into BigQuery and embed new calls
 

@@ -59,7 +59,10 @@ def _long_words(text: str) -> list[str]:
 
 def _profile_answer(prompt: str) -> dict:
     text = prompt.split("\n\n", 1)[-1]
-    return {"summary": text[:300], "keywords": _long_words(text)[:10]}
+    words = _long_words(text)
+    specific = len(words) > 1
+    question = "" if specific else "Which disease, which cell type and which methods do you work with?"
+    return {"specific": specific, "summary": text[:300], "keywords": words[:10], "question": question}
 
 
 def _score(shared: int, synopsis: str) -> int:

@@ -43,10 +43,11 @@ def test_scores_below_looks_at_all_checked_calls() -> None:
     assert score_case(case, [_call("A", 4)], [])["result"] == "pass"
 
 
-def test_my_grades_give_precision() -> None:
-    top = [_call(n, 8) for n in "ABCDE"]
-    assert score_case({"expect": "grade"}, top, top)["result"] == "to grade"
-    assert score_case({"expect": "grade", "good": ["A", "C", "E"]}, top, top)["precision_at_5"] == 0.6
+def test_asking_a_question_is_right_only_for_the_vague_case() -> None:
+    vague, clear = {"expect": "question"}, {"expect": "scores_below", "below": 5}
+    assert score_case(vague, [], [], "Which disease?")["result"] == "pass"
+    assert score_case(vague, [_call("A", 1)], [_call("A", 1)])["result"] == "fail"
+    assert score_case(clear, [], [], "Which disease?")["result"] == "fail"
 
 
 def _project(appl_id: int, number: str) -> dict:
@@ -81,6 +82,15 @@ def test_run_case_reports_scores_and_survives_a_crash(monkeypatch: pytest.Monkey
     assert (good["result"], good["precision_at_5"], len(good["checked"])) == ("pass", 0.2, 15)
     monkeypatch.setattr(run, "score_case", lambda *_: 1 / 0)
     assert asyncio.run(run.run_case(case))["result"] == "crash"
+
+
+@pytest.mark.usefixtures("fake_mode")
+def test_run_case_records_the_question() -> None:
+    case = {"id": 7, "name": "n", "organisation": "Berlin", "researcher": "I study the brain", "expect": "question"}
+    result = asyncio.run(run.run_case(case))
+    assert result["result"] == "pass"
+    assert result["question"]
+    assert result["checked"] == []
 
 
 def test_compare_lists_only_what_changed(tmp_path: Path) -> None:

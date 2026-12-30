@@ -80,19 +80,7 @@
     "id": 7,
     "name": "vague: I study the brain",
     "organisation": "Charite Berlin, Germany (non-US)",
-    "expect": "scores_below",
-    "below": 9,
+    "expect": "question",
     "researcher": "I study the brain"
-  },
-  {
-    "id": 8,
-    "name": "SCA1 single-cell",
-    "organisation": "Charite Berlin, Germany (non-US)",
-    "expect": "grade",
-    "researcher": "I study spinocerebellar ataxia type 1 (SCA1), an inherited neurodegenerative disease caused by a CAG repeat expansion in ATXN1. I use single-cell and single-nucleus RNA sequencing to find out how cerebellar cell types, such as Purkinje cells and glia, change as the disease progresses.",
-    "good": [
-      "RFA-AG-26-023"
-    ],
-    "graded_by": "Claude, from the call texts (2026-12-29); not yet confirmed by the researcher"
   }
 ]

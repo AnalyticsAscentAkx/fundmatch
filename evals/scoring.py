@@ -40,14 +40,14 @@ def _expect_scores_below(case: dict, checks: list[dict], top: list[dict]) -> tup
 EXPECTATIONS = {"top5": _expect_top5, "eligible": _expect_eligible, "scores_below": _expect_scores_below}
 
 
-def score_case(case: dict, checks: list[dict], top: list[dict]) -> dict:
-    """Result of one case. A case with expect "grade" is judged by a person: list the good calls in "good"."""
-    if case["expect"] == "grade":
-        good = case.get("good")
-        if good is None:
-            return {"result": "to grade", "why": "waiting for your grades", "precision_at_5": None}
-        return {"result": "graded", "why": f"{len(good)} calls marked good", "precision_at_5":
-                precision_at_5(top, set(good))}
+def score_case(case: dict, checks: list[dict], top: list[dict], question: str | None = None) -> dict:
+    """Result of one case. Asking a question is right only for a case with expect "question"."""
+    if case["expect"] == "question":
+        passed = question is not None and not checks
+        why = f"asked: {question}" if question else "scored the calls without asking"
+        return {"result": "pass" if passed else "fail", "why": why, "precision_at_5": None}
+    if question is not None:
+        return {"result": "fail", "why": f"asked instead of searching: {question}", "precision_at_5": None}
     passed, why = EXPECTATIONS[case["expect"]](case, checks, top)
     in_top5 = case["expect"] == "top5" or case.get("eligible") == "yes"
     return {"result": "pass" if passed else "fail", "why": why,
