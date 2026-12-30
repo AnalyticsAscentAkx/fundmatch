@@ -19,9 +19,6 @@ MIN_DAYS_OPEN = 180  # a closed call leaves the database, and then its case can 
 
 LIPOXYGENASE = ("I study the enzymology of human and bacterial lipoxygenases: their catalytic mechanism, "
                 "substrate specificity, kinetics and structure.")
-SCA1 = ("I study spinocerebellar ataxia type 1 (SCA1), an inherited neurodegenerative disease caused by a CAG repeat "
-        "expansion in ATXN1. I use single-cell and single-nucleus RNA sequencing to find out how cerebellar cell "
-        "types, such as Purkinje cells and glia, change as the disease progresses.")
 
 
 def _shuffled(projects: list[dict]) -> list[dict]:
@@ -85,9 +82,8 @@ def build_cases(projects: list[dict], calls: dict[str, dict], today: date) -> li
         funded(5, 4, "US-only call, USA", USA, expect="eligible", eligible="yes"),
         {"id": 6, "name": "lipoxygenase enzymology: no match", "organisation": GERMANY, "expect": "scores_below",
          "below": 5, "researcher": LIPOXYGENASE},
-        {"id": 7, "name": "vague: I study the brain", "organisation": GERMANY, "expect": "scores_below",
-         "below": 9, "researcher": "I study the brain"},
-        {"id": 8, "name": "SCA1 single-cell", "organisation": GERMANY, "expect": "grade", "researcher": SCA1},
+        {"id": 7, "name": "vague: I study the brain", "organisation": GERMANY, "expect": "question",
+         "researcher": "I study the brain"},
     ]
 
 

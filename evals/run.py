@@ -26,7 +26,7 @@ def _pick(call: dict, fields: tuple[str, ...]) -> dict:
 
 
 async def run_case(case: dict) -> dict:
-    checks, top, profile, started = [], [], {}, time.monotonic()
+    checks, top, profile, question, started = [], [], {}, None, time.monotonic()
     try:
         async for event, data in stream_matches(case["researcher"], case["organisation"]):
             if event == "profile":
@@ -35,12 +35,14 @@ async def run_case(case: dict) -> dict:
                 checks.append(data["call"])
             elif event == "top5":
                 top = data["calls"]
-        outcome = score_case(case, checks, top)
+            elif event == "question":
+                question = data["question"]
+        outcome = score_case(case, checks, top, question)
     except Exception as error:  # noqa: BLE001 - a crash is a result too, and must not stop the other cases
         outcome = {"result": "crash", "why": f"{type(error).__name__}: {error}"[:300], "precision_at_5": None}
     scores = sorted(checks, key=lambda call: -call["fit_score"])
     return {"id": case["id"], "name": case["name"], **outcome, "seconds": round(time.monotonic() - started, 1),
-            "profile": profile, "top5": [_pick(call, TOP_FIELDS) for call in top],
+            "profile": profile, "question": question, "top5": [_pick(call, TOP_FIELDS) for call in top],
             "checked": [_pick(call, ("number", "fit_score", "eligible")) for call in scores]}
 
 

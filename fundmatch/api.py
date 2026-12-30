@@ -1,6 +1,8 @@
 """Web API that shows the agent's progress live.
 
 POST /v1/match streams server-sent events: profile, found, progress and top5 (for every scored call), done.
+If the text is too vague, "question" follows profile and ends the stream. Send the same request again with the
+question's thread_id and the researcher's answer to continue.
 If something breaks midway, the last event is "error".
 Try it without Google Cloud: SEARCH=fake LLM_BACKEND=fake uvicorn fundmatch.api:app --port 8000
 """
@@ -27,6 +29,8 @@ PAGE = (Path(__file__).parent / "page.html").read_text(encoding="utf-8")
 class MatchRequest(BaseModel):
     researcher: str = Field(min_length=1, description="What the researcher works on")
     organisation: str = DEFAULT_ORGANISATION
+    thread_id: str = Field(default="", description="From the question event, only when sending an answer")
+    answer: str | None = Field(default=None, description="The researcher's answer to the question")
     code: str = Field(default="", description="Demo code, only needed when DEMO_CODE is set")
 
 
@@ -47,7 +51,7 @@ def _sse(event: str, data: dict) -> str:
 async def _send_matches(queue: asyncio.Queue[str | None], body: MatchRequest) -> None:
     """Put every agent event in the queue, then None to say it is finished."""
     try:
-        async for event, data in stream_matches(body.researcher, body.organisation):
+        async for event, data in stream_matches(body.researcher, body.organisation, body.thread_id, body.answer):
             await queue.put(_sse(event, data))
     except Exception:  # noqa: BLE001 - the response has started, so the only way to report it is an event
         log_failure()
