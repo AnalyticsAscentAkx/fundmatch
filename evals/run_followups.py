@@ -1,7 +1,9 @@
 """Run the 3 follow-up cases (evals/followups.json) after one real search, and write a results file.
 
   python -m evals.run_followups                      dry run: prints the plan and the cost estimate, no requests
-  python -m evals.run_followups --allow-spend 0.10   real run, stops before any request that would pass the ceiling
+  MIN_FIT=0 python -m evals.run_followups --allow-spend 0.10   real run, stops before passing the ceiling
+
+MIN_FIT=0 keeps 5 calls in the top 5, also weak ones, so "call 2" and "call 3" exist (as evals/cloud_shell.sh does).
 
 The ceiling is in US dollars for the month, checked before every model request against a ledger in
 ~/.cache/fundmatch/spend.json. The cost of a request is an estimate (USD_PER_REQUEST), not a bill.
@@ -101,6 +103,9 @@ def main() -> None:
     print(f"Plan: 1 search for golden case {golden['id']} ({golden['name']}), then {len(cases)} follow-ups.")
     print(f"About {requests} model requests, estimated {requests * USD_PER_REQUEST:.3f} USD "
           f"at an assumed {USD_PER_REQUEST} USD per request.")
+    if settings.min_fit != 0:
+        print(f"MIN_FIT is {settings.min_fit}: the top 5 may hold fewer than 3 calls. Run again with MIN_FIT=0.")
+        return
     if args.allow_spend is None:
         print("Dry run: nothing was sent. Add --allow-spend USD to run.")
         return

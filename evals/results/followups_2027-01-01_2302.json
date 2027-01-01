@@ -1,0 +1,39 @@
+{
+  "date": "2027-01-01_2302",
+  "backend": "gemini",
+  "search": "bigquery",
+  "golden_case": 1,
+  "spent_this_month_usd": 0.032,
+  "cases": [
+    {
+      "id": "F1",
+      "name": "is call 1 open: Python, no model",
+      "question": "Is call 1 open?",
+      "result": "pass",
+      "why": "Call 1, PAR-24-293: open, closes 2027-08-18 (228 days left).",
+      "route": "filter",
+      "model_calls": 0,
+      "answer": "Call 1, PAR-24-293: open, closes 2027-08-18 (228 days left)."
+    },
+    {
+      "id": "F2",
+      "name": "why call 2 is relevant: grounded model answer",
+      "question": "Why is call 2 relevant?",
+      "result": "fail",
+      "why": "route filter, expected explain; 0 model requests, expected 1; answer: Your results show 1 calls, so there is no call 2.",
+      "route": "filter",
+      "model_calls": 0,
+      "answer": "Your results show 1 calls, so there is no call 2."
+    },
+    {
+      "id": "F3",
+      "name": "budget of call 3: not in the data",
+      "question": "What is the budget of call 3?",
+      "result": "fail",
+      "why": "route filter, expected explain; 0 model requests, expected 1; answer: Your results show 1 calls, so there is no call 3.",
+      "route": "filter",
+      "model_calls": 0,
+      "answer": "Your results show 1 calls, so there is no call 3."
+    }
+  ]
+}

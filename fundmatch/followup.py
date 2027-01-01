@@ -199,14 +199,25 @@ def _numbers(text: str) -> set[str]:
     return {n.rstrip(".,") for n in re.findall(r"\d[\d,.]*", text)}
 
 
-def grounded(reply: FollowupAnswer, texts: list[str], dates: list[str]) -> bool:
+def _without_scores(answer: str, scores: list[int]) -> str:
+    """The answer without what it may name that is not a fact to check: the calls' own fit scores ("2/10")
+    and their places ("call 2")."""
+    answer = re.sub(r"\bcalls? #?\d\b", " ", answer, flags=re.IGNORECASE)
+    for score in scores:
+        answer = re.sub(rf"\b{score}\s*/\s*10\b", " ", answer)
+    return answer
+
+
+def grounded(reply: FollowupAnswer, texts: list[str], dates: list[str], scores: list[int] = ()) -> bool:
     """Trust the answer only if the model says the data has it, the quote is at least MIN_QUOTE_WORDS words found
     word for word in one saved text, and every number in the answer is in those texts or the saved deadlines.
-    Fit scores and call numbers do not count, so "10" from "8/10" cannot prove "$10 million"."""
+    The calls' own fit scores may be named as "N/10"; other labels and call numbers do not count, so "10" from
+    "8/10" cannot prove "$10 million"."""
     quote = _plain(reply.quote)
+    numbers = _numbers(_without_scores(reply.answer, list(scores)))
     return (reply.in_data and len(quote.split()) >= MIN_QUOTE_WORDS
             and any(quote in _plain(text) for text in texts)
-            and _numbers(reply.answer) <= _numbers("\n".join(texts + dates)))
+            and numbers <= _numbers("\n".join(texts + dates)))
 
 
 def _names(places: list[int]) -> str:
@@ -222,7 +233,7 @@ async def explain_answer(question: str, calls: list[dict], places: list[int], sy
     with log_step("followup_explain"):
         reply = await make_llm().fill_form(FollowupAnswer, explain_prompt(question, details, messages))
     dates = [str(c.get("close_date") or "") for _, c, _ in chosen]
-    if not grounded(reply, texts, dates):
+    if not grounded(reply, texts, dates, [c["fit_score"] for _, c, _ in chosen]):
         return NOT_IN_DATA.format(calls=_names(places))
     return f"{reply.answer}\nFrom the saved call: “{reply.quote.strip()}”"
 

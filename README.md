@@ -117,7 +117,7 @@ Under the top 5, the page has a box for follow-up questions. `POST /v1/followup`
 
 Finished searches and their messages are kept in the same in-memory checkpointer as paused ones, under their `thread_id` (the 300 most recently used, each as one checkpoint with its last 40 messages). A restart, scaling to zero or another copy of the server loses them, so the page also sends its own copy (`researcher`, `organisation`, `calls`, `messages`). If the server does not know the search, it answers from that copy and saves it again. Messages are numbered, so when both copies exist the newer list wins. A search route whose new text is still too vague asks its question as usual; that new search does not carry the old messages.
 
-Eval of the 3 follow-up cases: `python -m evals.run_followups` prints the plan and cost estimate; `--allow-spend USD` runs it against a monthly ceiling.
+Eval of the 3 follow-up cases: `MIN_FIT=0 python -m evals.run_followups` prints the plan and cost estimate; `--allow-spend USD` runs it against a monthly ceiling. Without `MIN_FIT=0` it refuses to spend, because the top 5 may then hold fewer than 3 calls.
 
 A `: heartbeat` comment every 3 seconds keeps the connection open. Each step writes one JSON log line with `request_id`, `step`, `status` and `duration_ms`.
 

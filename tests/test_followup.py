@@ -100,13 +100,17 @@ def reply(answer: str, quote: str, in_data: bool = True) -> followup.FollowupAns
 
 def check(answer: str, quote: str, in_data: bool = True) -> bool:
     texts = followup.call_texts(SAVED_CALL, SYNOPSIS)
-    return followup.grounded(reply(answer, quote, in_data), texts, [SAVED_CALL["close_date"]])
+    return followup.grounded(reply(answer, quote, in_data), texts, [SAVED_CALL["close_date"]],
+                             [SAVED_CALL["fit_score"]])
 
 
 def test_a_quoted_answer_from_the_saved_call_is_accepted() -> None:
     assert check("It studies metastasis.", "it  studies how METASTASIS responds to treatment.")
     assert check("Up to $250,000 a year.", "Budgets are limited to $250,000 per year.")
     assert check("Up to $250,000 a year, until 2027-06-30.", "Budgets are limited to $250,000 per year.")
+    # the real Gemini answer to "Why is call 2 relevant?" named the call's own fit score
+    assert check("Call 3 has a fit score of 8/10 because it studies metastasis.",
+                 "It studies how metastasis responds to treatment.")
 
 
 @pytest.mark.parametrize(("answer", "quote", "in_data"), [
@@ -117,6 +121,7 @@ def test_a_quoted_answer_from_the_saved_call_is_accepted() -> None:
     ("It runs for 5 years.", "Awards support imaging of tumour cells in living tissue.", True),  # invented number
     ("The budget is $10 million.", "Budgets are limited to $250,000 per year.", True),  # "10" only in "8/10"
     ("Call 3 gives 8 awards.", "Awards support imaging of tumour cells in living tissue.", True),  # fit score, call
+    ("It has a fit score of 9/10.", "It studies how metastasis responds to treatment.", True),  # not its score (8)
     ("It studies metastasis.", "It studies how metastasis responds to treatment.", False),  # the model said no
     ("It studies metastasis.", "", True)])
 def test_an_invented_or_unproven_answer_is_not_accepted(answer: str, quote: str, in_data: bool) -> None:

@@ -132,6 +132,7 @@ def test_followup_eval_is_a_dry_run_by_default(monkeypatch: pytest.MonkeyPatch, 
                                                capsys: pytest.CaptureFixture[str]) -> None:
     from evals import run_followups
     monkeypatch.setattr(run_followups, "LEDGER", tmp_path / "spend.json")
+    monkeypatch.setenv("MIN_FIT", "0")
     monkeypatch.setattr("sys.argv", ["run_followups"])
     run_followups.main()
     out = capsys.readouterr().out
@@ -147,3 +148,13 @@ def test_the_spend_ceiling_stops_the_request_that_would_pass_it(tmp_path: Path) 
     with pytest.raises(SpendLimit):
         ledger.charge(0.002)
     assert Ledger(tmp_path / "spend.json", ceiling=1).spent() == 0.004  # kept on disk for the next run
+
+
+def test_followup_eval_refuses_to_spend_without_min_fit_0(monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+                                                          capsys: pytest.CaptureFixture[str]) -> None:
+    from evals import run_followups
+    monkeypatch.setattr(run_followups, "LEDGER", tmp_path / "spend.json")
+    monkeypatch.setattr("sys.argv", ["run_followups", "--allow-spend", "1"])  # MIN_FIT is 5 by default
+    run_followups.main()
+    assert "Run again with MIN_FIT=0" in capsys.readouterr().out
+    assert not (tmp_path / "spend.json").exists()
