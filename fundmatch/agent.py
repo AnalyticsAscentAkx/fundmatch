@@ -4,6 +4,7 @@ LangGraph flow:  profile -> too vague? -- no --> retrieve -> (check x N, in para
                               |-- yes -> ask -> profile (at most once)
 The ask step pauses the graph with interrupt(); the researcher's answer resumes it with Command(resume=...).
 Run it in one go with find_matches(), or step by step with stream_matches().
+A finished search stays saved under its thread_id, so follow-up questions (fundmatch/followup.py) can use it.
 """
 import asyncio
 import operator
@@ -27,6 +28,8 @@ from fundmatch.search import make_search
 DEFAULT_ORGANISATION = "Charite Berlin, Germany (non-US)"
 MAX_TEXT = 5000  # characters of the researcher's text that are used
 MAX_WAITING = 1000  # paused searches kept in memory; the oldest is dropped first
+MAX_FINISHED = 300  # finished searches kept in memory for follow-up questions; the least recently used goes first
+MAX_MESSAGES = 40  # follow-up messages kept per search, newest
 DEFAULT_QUESTION = ("Could you tell us a bit more: which disease or biological topic, which region or cell type, "
                     "and which methods do you work with?")
 
@@ -51,6 +54,10 @@ class Check(BaseModel):
 
 
 # ---------- shared state (the notebook passed between nodes) ----------
+def _last_messages(old: list[dict], new: list[dict]) -> list[dict]:
+    return (old + new)[-MAX_MESSAGES:]
+
+
 class State(TypedDict, total=False):
     researcher: str          # free-text description or abstract(s)
     organisation: str        # e.g. "Charite Berlin, Germany"
@@ -59,6 +66,7 @@ class State(TypedDict, total=False):
     candidates: list[FundingCall]
     checks: Annotated[list[dict], operator.add]   # filled in parallel, merged by adding lists
     top: list[dict]
+    messages: Annotated[list[dict], _last_messages]  # follow-up questions and answers, oldest first
 
 
 # ---------- nodes ----------
@@ -171,6 +179,7 @@ graph.add_edge("rank", END)
 checkpointer = InMemorySaver()  # remembers paused searches, in this server's memory only
 app = graph.compile(checkpointer=checkpointer)
 _waiting: deque[str] = deque()  # thread ids of searches waiting for an answer, oldest first
+_finished: deque[str] = deque()  # thread ids of finished searches, kept for follow-up questions, oldest first
 
 
 def _inputs(researcher: str, organisation: str, asked: bool = False) -> State:
@@ -186,6 +195,38 @@ def _keep_waiting(thread_id: str) -> None:
     _waiting.append(thread_id)
     while len(_waiting) > MAX_WAITING:
         checkpointer.delete_thread(_waiting.popleft())
+
+
+def _keep_finished(thread_id: str) -> None:
+    """Remember a finished search for follow-up questions, as the most recently used one.
+
+    Forget the least recently used ones, so they cannot fill the memory.
+    """
+    if thread_id in _finished:
+        _finished.remove(thread_id)
+    _finished.append(thread_id)
+    while len(_finished) > MAX_FINISHED:
+        checkpointer.delete_thread(_finished.popleft())
+
+
+async def saved_search(thread_id: str) -> State:
+    """The saved state of a finished search, or {} if this server does not know it (restart, other copy)."""
+    if not thread_id:
+        return {}
+    snapshot = await app.aget_state(_config(thread_id))
+    return snapshot.values if "top" in snapshot.values and not snapshot.interrupts else {}
+
+
+async def save_followup(thread_id: str, values: State) -> None:
+    """Save the thread again with these values; "messages" is the whole new list, not an addition.
+
+    The thread is stored as one checkpoint, so its memory does not grow with every follow-up question.
+    """
+    config = _config(thread_id)
+    state = (await app.aget_state(config)).values | values
+    checkpointer.delete_thread(thread_id)
+    await app.aupdate_state(config, state, as_node="rank")
+    _keep_finished(thread_id)
 
 
 async def _resume(researcher: str, organisation: str, thread_id: str, answer: str) -> Command | State:
@@ -231,7 +272,7 @@ async def stream_matches(researcher: str, organisation: str = DEFAULT_ORGANISATI
     start = (_inputs(researcher, organisation) if answer is None
              else await _resume(researcher, organisation, thread_id, answer))
     checks: list[dict] = []
-    total, vague, paused = 0, False, False
+    total, vague, paused, finished = 0, False, False, False
     if thread_id in _waiting:
         _waiting.remove(thread_id)
     try:
@@ -254,8 +295,11 @@ async def stream_matches(researcher: str, organisation: str = DEFAULT_ORGANISATI
                         yield "top5", {"calls": _shown(best_calls(checks), vague), "final": False}
                 elif step == "rank":
                     yield "top5", {"calls": _shown(output["top"], vague), "final": True}
+        finished = not paused
     finally:
-        if not paused:
+        if finished:
+            _keep_finished(thread_id)
+        elif not paused:  # it broke or the reader left: nothing to follow up on
             checkpointer.delete_thread(thread_id)
-    if not paused:
-        yield "done", {"checked": len(checks), "dropped_not_eligible": dropped_calls(checks)}
+    if finished:
+        yield "done", {"checked": len(checks), "dropped_not_eligible": dropped_calls(checks), "thread_id": thread_id}

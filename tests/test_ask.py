@@ -93,6 +93,7 @@ def test_two_paused_searches_do_not_mix(prompts: list[str]):
 
 def test_memory_keeps_only_the_newest_paused_searches(monkeypatch: pytest.MonkeyPatch):
     agent._waiting.clear()
+    agent._finished.clear()
     agent.checkpointer.storage.clear()
     monkeypatch.setattr(agent, "MAX_WAITING", 2)
     with TestClient(api.app) as client:
@@ -100,8 +101,9 @@ def test_memory_keeps_only_the_newest_paused_searches(monkeypatch: pytest.Monkey
         assert set(agent.checkpointer.storage) == set(ids[1:])
         for thread_id in ids[1:]:
             send(client, thread_id=thread_id, answer=CLEAR_ANSWER)
-    assert not agent.checkpointer.storage  # finished searches are forgotten
+    assert set(agent.checkpointer.storage) == set(ids[1:])  # finished searches are kept for follow-up questions
     assert not agent._waiting
+    assert list(agent._finished) == ids[1:]
 
 
 def test_an_answer_needs_the_demo_code_too(monkeypatch: pytest.MonkeyPatch):

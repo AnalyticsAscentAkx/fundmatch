@@ -67,6 +67,18 @@ A few cents per search (Gemini on Vertex AI). The full build stayed under €10.
 - NIH only; add EU (Horizon Europe, ERC) calls.
 - Generic calls: enrich with descriptions of past funded projects.
 - 66% of eligibility quotes verified; tighten the extraction prompt.
+- Follow-ups are kept in server memory only (see Follow-up questions); a page reload loses them.
+- Follow-ups, still to do:
+  - The page's copy of the calls and messages is trusted without checking its fields or their size.
+  - The `route` event can say "explain" when a call past the end turns the answer into a plain one.
+  - "calls 2 and 3" and "call 10" are not read as call numbers.
+  - The number check in explain answers reads digits only; numbers written as words ("ten projects") are not checked.
+  - The quote may come from the fit reason, which the model wrote in the check step, not from the call itself.
+  - The explain prompt has no date for today, so "how many days left" is left to the model.
+  - Saved searches hold `FundingCall` objects; LangGraph warns it will stop reading unregistered types from a checkpoint, which would drop the synopsis from explain answers.
+  - Two follow-ups on the same search at the same moment can overwrite each other's messages.
+  - A statement such as "our research is on stroke, not kidneys" goes to explain (one model request), and the answer does not say how to search again.
+  - If the new search of a follow-up is still too vague, answering its question clears the chat on the page, and those messages are not saved.
 
 ## Live progress (streaming API)
 
@@ -88,10 +100,24 @@ Then open http://localhost:8000. `POST /v1/match` takes `researcher`, optional `
 | `found` | `count` |
 | `progress` (once per call) | `scored`, `total`, `call` (with its fit score) |
 | `top5` (after each score; the last one has `final: true`) | `calls`, `final` |
-| `done` | `checked`, `dropped_not_eligible` |
+| `done` | `checked`, `dropped_not_eligible`, `thread_id` (for follow-up questions) |
 | `error` (instead of the rest) | `message` |
 
 To answer a question, send the same request again with its `thread_id` and an `answer`. Paused searches are kept in the server's memory. If the answer reaches a server that does not know the search, it starts again with the text and the answer together, at no extra cost.
+
+### Follow-up questions (fundmatch/followup.py)
+
+Under the top 5, the page has a box for follow-up questions. `POST /v1/followup` takes `thread_id` (from `done`), `question` and `code`, and streams `route`, then `answer` (`text`, `route`, `calls`, `model_calls`, `thread_id`, `messages`). Plain rules pick the route, without a model. When they are unsure they take the cheap path: explain, or ask the researcher to say more (no model request). Only a question that clearly adds research details ("We also study zebrafish", "Search for calls on kidney transplants") starts a new search; "search again" on its own asks what to add.
+
+| Route | Example | How it is answered |
+| --- | --- | --- |
+| filter | "Is call 1 open?", "Only calls we may apply for", "Sort by fit" | Plain Python on the saved top 5, no model request |
+| explain | "Why is call 2 relevant?", "What is the budget of call 3?" | One model request with only the calls asked about, the last 6 messages and a short memory of older ones. The answer is shown only if it quotes at least 5 words word for word from the call's saved title, synopsis, eligibility quote or fit reason, and every number in it is in the saved details. Otherwise it says "Not in the data" |
+| search | "I also work on mouse models" | A new search with the old text plus the new details; the messages move to the new `thread_id` |
+
+Finished searches and their messages are kept in the same in-memory checkpointer as paused ones, under their `thread_id` (the 300 most recently used, each as one checkpoint with its last 40 messages). A restart, scaling to zero or another copy of the server loses them, so the page also sends its own copy (`researcher`, `organisation`, `calls`, `messages`). If the server does not know the search, it answers from that copy and saves it again. Messages are numbered, so when both copies exist the newer list wins. A search route whose new text is still too vague asks its question as usual; that new search does not carry the old messages.
+
+Eval of the 3 follow-up cases: `MIN_FIT=0 python -m evals.run_followups` prints the plan and cost estimate; `--allow-spend USD` runs it against a monthly ceiling. Without `MIN_FIT=0` it refuses to spend, because the top 5 may then hold fewer than 3 calls.
 
 A `: heartbeat` comment every 3 seconds keeps the connection open. Each step writes one JSON log line with `request_id`, `step`, `status` and `duration_ms`.
 

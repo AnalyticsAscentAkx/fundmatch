@@ -10,6 +10,7 @@ from evals import run
 from evals.pick_cases import build_cases
 from evals.scoring import precision_at_5, score_case
 from fundmatch.agent import is_us
+from fundmatch.config import settings
 
 
 def _call(number: str, score: int, eligible: str = "yes") -> dict:
@@ -101,3 +102,59 @@ def test_compare_lists_only_what_changed(tmp_path: Path) -> None:
     lines = run.compare(new, old)
     assert len(lines) == 1
     assert lines[0].startswith("case 2")
+
+
+FOLLOWUPS = json.loads((Path(__file__).parent.parent / "evals" / "followups.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.usefixtures("fake_mode")
+def test_the_three_followup_cases_pass_with_the_fake_model() -> None:
+    from evals.run_followups import run_followups
+    researcher = "tumour metastasis, immunotherapy, cardiac stroke, dementia in ageing neurons, malaria"
+    results = asyncio.run(run_followups(researcher, "Berlin", FOLLOWUPS))
+    assert [(r["id"], r["result"], r["model_calls"]) for r in results] == [("F1", "pass", 0), ("F2", "pass", 1),
+                                                                             ("F3", "pass", 1)]
+
+
+def test_a_followup_with_the_wrong_route_or_an_invented_answer_fails() -> None:
+    from evals.scoring import score_followup
+    budget = FOLLOWUPS[2]
+    assert score_followup(budget, "explain", 1, "Not in the data: the saved details of call 3 ...")["result"] == "pass"
+    assert score_followup(budget, "explain", 1, "The budget is large.")["result"] == "fail"
+    invented = "The budget is $500,000.\nFrom the saved call: “Awards support imaging of tumour cells.”"
+    assert score_followup(budget, "explain", 1, invented)["result"] == "fail"  # the amount is not in the quote
+    quoted = "Up to $250,000.\nFrom the saved call: “Budgets are limited to $250,000 per year.”"
+    assert score_followup(budget, "explain", 1, quoted)["result"] == "pass"
+    assert score_followup(FOLLOWUPS[0], "explain", 1, "Call 1, X: open, closes 2027-06-30.")["result"] == "fail"
+
+
+def test_followup_eval_is_a_dry_run_by_default(monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+                                               capsys: pytest.CaptureFixture[str]) -> None:
+    from evals import run_followups
+    monkeypatch.setattr(run_followups, "LEDGER", tmp_path / "spend.json")
+    monkeypatch.setenv("MIN_FIT", "0")
+    monkeypatch.setattr("sys.argv", ["run_followups"])
+    run_followups.main()
+    out = capsys.readouterr().out
+    assert f"About {1 + settings.top_k + 2} model requests" in out and "Dry run: nothing was sent" in out
+    assert not (tmp_path / "spend.json").exists()
+
+
+def test_the_spend_ceiling_stops_the_request_that_would_pass_it(tmp_path: Path) -> None:
+    from evals.run_followups import Ledger, SpendLimit
+    ledger = Ledger(tmp_path / "spend.json", ceiling=0.005)
+    ledger.charge(0.002)
+    ledger.charge(0.002)
+    with pytest.raises(SpendLimit):
+        ledger.charge(0.002)
+    assert Ledger(tmp_path / "spend.json", ceiling=1).spent() == 0.004  # kept on disk for the next run
+
+
+def test_followup_eval_refuses_to_spend_without_min_fit_0(monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+                                                          capsys: pytest.CaptureFixture[str]) -> None:
+    from evals import run_followups
+    monkeypatch.setattr(run_followups, "LEDGER", tmp_path / "spend.json")
+    monkeypatch.setattr("sys.argv", ["run_followups", "--allow-spend", "1"])  # MIN_FIT is 5 by default
+    run_followups.main()
+    assert "Run again with MIN_FIT=0" in capsys.readouterr().out
+    assert not (tmp_path / "spend.json").exists()

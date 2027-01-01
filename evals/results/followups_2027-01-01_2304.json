@@ -1,0 +1,39 @@
+{
+  "date": "2027-01-01_2304",
+  "backend": "gemini",
+  "search": "bigquery",
+  "golden_case": 1,
+  "spent_this_month_usd": 0.068,
+  "cases": [
+    {
+      "id": "F1",
+      "name": "is call 1 open: Python, no model",
+      "question": "Is call 1 open?",
+      "result": "pass",
+      "why": "Call 1, PAR-24-293: open, closes 2027-08-18 (228 days left).",
+      "route": "filter",
+      "model_calls": 0,
+      "answer": "Call 1, PAR-24-293: open, closes 2027-08-18 (228 days left)."
+    },
+    {
+      "id": "F2",
+      "name": "why call 2 is relevant: grounded model answer",
+      "question": "Why is call 2 relevant?",
+      "result": "fail",
+      "why": "answer: Not in the data: the saved details of call 2 do not say this. Check the full call on Grants.gov.",
+      "route": "explain",
+      "model_calls": 1,
+      "answer": "Not in the data: the saved details of call 2 do not say this. Check the full call on Grants.gov."
+    },
+    {
+      "id": "F3",
+      "name": "budget of call 3: not in the data",
+      "question": "What is the budget of call 3?",
+      "result": "pass",
+      "why": "Not in the data: the saved details of call 3 do not say this. Check the full call on Grants.gov.",
+      "route": "explain",
+      "model_calls": 1,
+      "answer": "Not in the data: the saved details of call 3 do not say this. Check the full call on Grants.gov."
+    }
+  ]
+}

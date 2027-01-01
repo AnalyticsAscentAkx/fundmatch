@@ -1,0 +1,8 @@
+[
+  {"id": "F1", "name": "is call 1 open: Python, no model", "question": "Is call 1 open?",
+   "expect": "deadline", "route": "filter", "model_calls": 0},
+  {"id": "F2", "name": "why call 2 is relevant: grounded model answer", "question": "Why is call 2 relevant?",
+   "expect": "grounded", "route": "explain", "model_calls": 1},
+  {"id": "F3", "name": "budget of call 3: not in the data", "question": "What is the budget of call 3?",
+   "expect": "not_in_data", "route": "explain", "model_calls": 1}
+]

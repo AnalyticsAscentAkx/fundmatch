@@ -2,7 +2,8 @@
 
 POST /v1/match streams server-sent events: profile, found, progress and top5 (for every scored call), done.
 If the text is too vague, "question" follows profile and ends the stream. Send the same request again with the
-question's thread_id and the researcher's answer to continue.
+question's thread_id and the researcher's answer to continue. "done" carries the thread_id of the finished search.
+POST /v1/followup answers a question about that search: "route", then "answer" (or a new search's events).
 If something breaks midway, the last event is "error".
 Try it without Google Cloud: SEARCH=fake LLM_BACKEND=fake uvicorn fundmatch.api:app --port 8000
 """
@@ -18,6 +19,7 @@ from pydantic import BaseModel, Field
 
 from fundmatch.agent import DEFAULT_ORGANISATION, stream_matches
 from fundmatch.config import settings
+from fundmatch.followup import MAX_MESSAGES, answer_followup
 from fundmatch.logs import log_failure, new_request_id, setup_logging
 from fundmatch.search import make_search
 
@@ -34,6 +36,17 @@ class MatchRequest(BaseModel):
     code: str = Field(default="", description="Demo code, only needed when DEMO_CODE is set")
 
 
+class FollowupRequest(BaseModel):
+    thread_id: str = Field(default="", description="From the done event of the search")
+    question: str = Field(min_length=1, description="The researcher's follow-up question")
+    code: str = Field(default="", description="Demo code, only needed when DEMO_CODE is set")
+    # The page's copy, used only if this server forgot the search (it restarted, or another copy ran it).
+    researcher: str = ""
+    organisation: str = DEFAULT_ORGANISATION
+    calls: list[dict] = Field(default=[], max_length=5)
+    messages: list[dict] = Field(default=[], max_length=MAX_MESSAGES)
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     setup_logging()
@@ -48,10 +61,17 @@ def _sse(event: str, data: dict) -> str:
     return f"event: {event}\ndata: {json.dumps(data, default=str)}\n\n"
 
 
-async def _send_matches(queue: asyncio.Queue[str | None], body: MatchRequest) -> None:
+def _events(body: MatchRequest | FollowupRequest) -> AsyncIterator[tuple[str, dict]]:
+    if isinstance(body, FollowupRequest):
+        return answer_followup(body.thread_id, body.question, body.calls, body.messages, body.researcher,
+                               body.organisation)
+    return stream_matches(body.researcher, body.organisation, body.thread_id, body.answer)
+
+
+async def _send_matches(queue: asyncio.Queue[str | None], body: MatchRequest | FollowupRequest) -> None:
     """Put every agent event in the queue, then None to say it is finished."""
     try:
-        async for event, data in stream_matches(body.researcher, body.organisation, body.thread_id, body.answer):
+        async for event, data in _events(body):
             await queue.put(_sse(event, data))
     except Exception:  # noqa: BLE001 - the response has started, so the only way to report it is an event
         log_failure()
@@ -65,7 +85,7 @@ async def _send_heartbeats(queue: asyncio.Queue[str | None]) -> None:
         await queue.put(HEARTBEAT)
 
 
-async def _event_stream(body: MatchRequest) -> AsyncIterator[str]:
+async def _event_stream(body: MatchRequest | FollowupRequest) -> AsyncIterator[str]:
     """Pass on whatever arrives first: an agent event or a heartbeat. Stops all work if the reader leaves."""
     queue: asyncio.Queue[str | None] = asyncio.Queue()
     tasks = [asyncio.create_task(_send_matches(queue, body)), asyncio.create_task(_send_heartbeats(queue))]
@@ -87,9 +107,18 @@ async def health() -> dict[str, str]:
     return {"status": "ok", "version": settings.app_version}
 
 
-@app.post("/v1/match")
-async def match(body: MatchRequest) -> StreamingResponse:
+def _stream(body: MatchRequest | FollowupRequest) -> StreamingResponse:
     if settings.demo_code and body.code != settings.demo_code:
         raise HTTPException(403, "wrong demo code")
     headers = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no", "X-Request-ID": new_request_id()}
     return StreamingResponse(_event_stream(body), media_type="text/event-stream", headers=headers)
+
+
+@app.post("/v1/match")
+async def match(body: MatchRequest) -> StreamingResponse:
+    return _stream(body)
+
+
+@app.post("/v1/followup")
+async def followup(body: FollowupRequest) -> StreamingResponse:
+    return _stream(body)

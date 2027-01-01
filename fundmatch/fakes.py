@@ -75,17 +75,33 @@ def _check_answer(prompt: str) -> dict:
     researcher, _, call = prompt.partition("Funding call:")
     synopsis = call.partition("Synopsis:")[2].split("\n")[0]  # only that line, not the instructions after it
     shared = [w for w in _long_words(synopsis) if w in _long_words(researcher)]
-    reason = f"Shared topics: {', '.join(shared)}." if shared else "No shared topics."
+    reason = f"Shared topics with the researcher: {', '.join(shared)}." if shared else "No shared topics."
     return {"fit_score": _score(len(shared), synopsis), "fit_reason": f"(fake) {reason}"}
 
 
+def _followup_answer(prompt: str) -> dict:
+    """Answers only 'why does it fit' questions, with the first saved fit reason. Anything else: not in the data."""
+    question = prompt.rpartition("Question:")[2].lower()
+    reason = re.search(r"^Fit reason: (.+)$", prompt, re.MULTILINE)
+    if reason and re.search(r"\b(why|relevant|fit)\b", question):
+        return {"in_data": True, "answer": f"(fake) {reason[1]}", "quote": reason[1]}
+    return {"in_data": False, "answer": "", "quote": ""}
+
+
+def _answer(fields: dict, prompt: str) -> dict:
+    if "fit_score" in fields:
+        return _check_answer(prompt)
+    if "in_data" in fields:
+        return _followup_answer(prompt)
+    return _profile_answer(prompt)
+
+
 class FakeLLM:
-    """Fills in the agent's two forms after a short random wait."""
+    """Fills in the agent's forms after a short random wait."""
 
     async def fill_form(self, form: type[Form], prompt: str) -> Form:
         await asyncio.sleep(random.uniform(*DELAY_SECONDS))
-        answer = _check_answer(prompt) if "fit_score" in form.model_fields else _profile_answer(prompt)
-        return form(**answer)
+        return form(**_answer(form.model_fields, prompt))
 
     def json_asker(self) -> Callable[[str], tuple[str, int, int]]:
         return lambda prompt: ('{"foreign_orgs_allowed": null, "quotes": []}', 0, 0)
