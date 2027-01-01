@@ -1,4 +1,5 @@
 """Pass or fail for one golden case, and precision@5. No network, no model."""
+import re
 
 
 def precision_at_5(top: list[dict], relevant: set[str]) -> float:
@@ -52,3 +53,28 @@ def score_case(case: dict, checks: list[dict], top: list[dict], question: str | 
     in_top5 = case["expect"] == "top5" or case.get("eligible") == "yes"
     return {"result": "pass" if passed else "fail", "why": why,
             "precision_at_5": precision_at_5(top, {case["call"]}) if in_top5 else None}
+
+
+def _followup_text_ok(case: dict, text: str) -> tuple[bool, str]:
+    if case["expect"] == "deadline":
+        return text.startswith("Call 1,") and any(w in text for w in ("open,", "closed on", "no deadline")), text
+    if case["expect"] == "grounded":
+        return "From the saved call:" in text and not text.startswith("Not in the data"), text
+    if text.startswith("Not in the data"):
+        return True, text
+    # The saved synopsis may really state a budget: then right only if the amount is inside the checked quote.
+    quote = text.partition("From the saved call:")[2]
+    return bool(re.search(r"\$\s?\d", quote)), f"answered from the data: {text}"
+
+
+def score_followup(case: dict, route: str | None, model_calls: int, text: str) -> dict:
+    """Pass or fail for one follow-up case: the right route, the right number of model requests, the right answer."""
+    problems = []
+    if route != case["route"]:
+        problems.append(f"route {route}, expected {case['route']}")
+    if model_calls != case["model_calls"]:
+        problems.append(f"{model_calls} model requests, expected {case['model_calls']}")
+    ok, why = _followup_text_ok(case, text)
+    if not ok:
+        problems.append(f"answer: {text[:200]}")
+    return {"result": "fail" if problems else "pass", "why": "; ".join(problems) or why[:300]}
